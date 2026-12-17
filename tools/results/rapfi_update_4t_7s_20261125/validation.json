@@ -1,0 +1,56 @@
+{
+  "source_commit": "1387d11312190ec66665d361ff07a7c70221b78a",
+  "networks_commit": "7eeb19b55219a48138756293f92211a1539bab4d",
+  "build_jobs": 18,
+  "search_threads": 4,
+  "server_turn_ms": 7000,
+  "target_turn_ms": 10000,
+  "gpu": false,
+  "windows_tested": false,
+  "files": {
+    ".run/rapfi-update-runtime/pbrain-rapfi": "b17e9530a234ed14a0ac91398f689787f5ab59d399523aa0b092b3295d1a3993",
+    ".run/rapfi-update-runtime/config.toml": "78b364251882065c0fe19c4f675f71b973f3d7176c6c82c72d7b6835270279a6",
+    ".run/rapfi-script-check/runtime/pbrain-rapfi": "b17e9530a234ed14a0ac91398f689787f5ab59d399523aa0b092b3295d1a3993",
+    "third_party/runtime/rapfi/pbrain-rapfi": "fff31bf2d2b1189769e97eecdf55f9b5dd0883dbfbb7273c7189ee93f18c6c7d",
+    "third_party/runtime/rapfi/config.toml": "d19a1514845feb149c7a146a68605ddfcd00ee674f1296850c578b1923de04c7",
+    "build/linux-4t/engine_benchmark": "35a1f871c115f04a1946135619f70561de5f3b7aedf4b2c9bd639cebcbaf001b",
+    "build/linux-4t/sangin_probe": "dcea63e7f6565a3380b9ba7d7b78c63f4fff0cb4e33b9048cdaa72d12b2384bd",
+    "deploy/sangin-rapfi/manifest.json": "fb82a89969a8ae6d1a96b3fe1e5ce008ccf8dbb6e25c1fd3607011f5652bb8a2",
+    "deploy/sangin-rapfi/config.toml": "ebb2dbf732c8e60b4e4c180e309873fae98517eb0d89193f2ab0021da7a4ab1a",
+    "scripts/build_sangin_rapfi.sh": "e3f5bcc4d08a19afa649a687063ac11eff1b5fcccb1f19adf1d75d70239158de",
+    "scripts/build_sangin_rapfi.ps1": "2686793e746cf02ed0b18bc402566849eeaceb97f3c6a63a729d1e324d97d2b3",
+    "scripts/start_sangin_rapfi.ps1": "80620f1a5fbe6043ed2fc092b5f9bd2134f23c7a1350e45292d055e664667a44"
+  },
+  "trials": [
+    {
+      "star_case": "8",
+      "opponent": "4",
+      "start": "7,7",
+      "lumen": "black",
+      "winner": "1",
+      "plies": "41",
+      "lumen_avg_ms": "2352",
+      "lumen_max_ms": "6273",
+      "opponent_avg_ms": "2316",
+      "opponent_max_ms": "6205",
+      "termination": "normal",
+      "status": "PASS",
+      "error": "none"
+    },
+    {
+      "star_case": "9",
+      "opponent": "4",
+      "start": "7,7",
+      "lumen": "white",
+      "winner": "1",
+      "plies": "39",
+      "lumen_avg_ms": "2057",
+      "lumen_max_ms": "6248",
+      "opponent_avg_ms": "1993",
+      "opponent_max_ms": "6368",
+      "termination": "normal",
+      "status": "FAIL",
+      "error": "none"
+    }
+  ]
+}

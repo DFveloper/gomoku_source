@@ -38,12 +38,13 @@ Only the laptop-compatible runtime subset is embedded:
   the automatic fallback when the runtime is absent.
 - Carbon and XL are compact standalone executables.
 
-The GUI sends both `INFO max_depth` and a calibrated turn-time budget. Legacy,
-v2, and the locally patched Carbon profile use an exact fixed depth. Current v3
-adds one ply at levels 1-2 under hard time budgets; Rapfi honors its own
-depth/time controls. AlphaGomoku is MCTS-based and XL is
-time-managed, so for those two the displayed depth acts as a search level whose
-time budget doubles at each step (250 ms at level 1 through 8 s at level 6).
+Sangin and the native match GUI use an explicit shared clock and worker budget.
+Rapfi is not capped to the UI level as an artificial `max_depth`. The legacy and
+v2 local engines retain their level-based depth behavior.
+
+The optional Sangin GPU profile uses an external KataGomo OpenCL process with a
+pinned official CNN model and a small no-pass adapter. It is not bundled into the
+main executable. See [Sangin's GPU build and validation instructions](docs/sangin-strengthening.md).
 
 ## Local Carbon integration patch
 

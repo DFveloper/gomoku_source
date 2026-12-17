@@ -65,3 +65,64 @@ input[type=range] { width: 100%; accent-color: var(--lime); }
   .player-card { margin: 6px 14px; }.topbar { order: 0; }.move-log { max-height: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Rematch viewer */
+.arena.viewer {grid-template:"archive header controls" auto "archive board controls" 1fr / 340px minmax(0,1fr) 185px}
+.viewer .player-card {display:none}
+.viewer .topbar {min-height:88px;padding:18px 24px;gap:12px}
+.viewer h1 {font-size:clamp(21px,2.4vw,38px)}
+.viewer .control-panel {padding:24px 15px}
+.viewer .match-log-section {margin:0}
+.viewer .move-log {max-height:calc(100dvh - 138px);font-size:12px}
+.viewer .board-wrap {padding:12px;justify-items:center}
+.viewer #board {min-width:0;width:min(calc(100vw - 560px),max(320px,calc(100dvh - 225px)))}
+.archive {grid-area:archive;background:#172f20;padding:22px 18px 16px;display:flex;flex-direction:column;height:100dvh;min-height:510px;font-size:13px;font-variant-numeric:tabular-nums}
+.archive-heading,.pages,#playback div {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.archive h2 {margin:0;font-size:20px;letter-spacing:-.04em}
+.archive small {color:var(--lime);font-size:13px;margin-left:4px}
+.viewer button,.pages input {border:1px solid #ffffff20;border-radius:6px;background:#25482d;color:var(--cream);padding:8px 11px;font-weight:650;cursor:pointer}
+.viewer button:hover:not(:disabled) {background:#386442}
+#reloadGames {font-size:20px;padding:2px 9px}
+#backLive {margin:15px 0 12px;color:#b4e480;min-height:40px}
+#backLive.active {background:var(--lime);color:#142e1b}
+.order {display:flex;gap:8px}
+.order select {margin:0;font-size:13px;cursor:pointer}
+.criteria {font-size:12px;color:var(--muted);line-height:1.55;margin:12px 0}
+#gameList {flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#547656 transparent}
+.gameRow {display:grid;grid-template-columns:1fr 2.05fr .8fr .55fr;align-items:center;text-align:left;gap:4px}
+.gameRow span:last-child {text-align:right}
+.columnNames {font-size:11px;color:var(--muted);padding:8px;border-block:1px solid #ffffff22}
+.viewer button.gameRow {width:100%;font-weight:500;font-size:13px;padding:12px 8px;background:transparent;border:none;border-radius:0;border-bottom:1px solid #ffffff12}
+.gameRow span:first-child {font-weight:750}
+.gameRow span:nth-child(2) {font-size:12px;color:var(--muted)}
+.gameRow span:nth-child(3) {color:var(--gold)}
+.viewer button.gameRow[aria-current=true] {background:#305335;box-shadow:inset 3px 0 var(--lime)}
+.pages {padding-top:12px}
+.pages input {width:65px;text-align:center;padding:6px;cursor:text}
+#playback {width:100%;font-size:13px;max-width:500px}
+#playback input {margin:12px 0}
+#plyCount {font-weight:700;color:var(--gold)}
+@media(max-width:1020px) {
+  .arena.viewer {grid-template:"archive header" auto "archive board" 1fr / 324px minmax(0,1fr)}
+  .viewer .control-panel {display:none}
+  .viewer #board {width:min(calc(100vw - 355px),max(300px,calc(100dvh - 225px)))}
+}
+@media(max-width:760px) {
+  .viewer .topbar {min-height:72px;padding:12px 14px}
+  .viewer .match-status {font-size:11px}
+  .viewer .board-wrap {padding:8px 12px}
+  .viewer #board {width:min(calc(100vw - 26px),54dvh)}
+  .archive {order:2;height:auto;min-height:0;padding:14px}
+  #gameList {flex:auto;max-height:57dvh}
+  #playback div {gap:3px}
+  #playback button {padding:9px 6px;font-size:12px}
+}
+@font-face {font-family:RematchKR;src:url('rematch-ko.ttf?v=2') format('truetype');font-display:swap;unicode-range:U+AC00-D7A3}
+.viewer,.viewer ~ .toast {font-family:Inter,RematchKR,system-ui,sans-serif}
+.viewer .match-status {flex:none;white-space:nowrap}
+.viewer .kicker a {white-space:nowrap}
+@media(max-width:500px){
+  .viewer .kicker {letter-spacing:.08em;line-height:1.4}
+  .viewer .topbar {gap:6px}
+  .viewer h1 {font-size:clamp(18px,5.4vw,23px)}
+}

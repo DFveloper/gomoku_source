@@ -1,0 +1,64 @@
+{
+  "threads": 4,
+  "turn_ms": 7000,
+  "primary": "bundled Rapfi",
+  "proposal": "/mnt/openwebui/gomoku/.run/rapfi-script-check/runtime/pbrain-rapfi",
+  "cases": [
+    [
+      "rapfi",
+      16
+    ],
+    [
+      "rapfi",
+      0
+    ],
+    [
+      "rapfi",
+      4
+    ],
+    [
+      "alpha",
+      12
+    ]
+  ],
+  "not_full_acceptance": true,
+  "sha256": {
+    "engine_adaptive.h": "791f52c7a27f9300bdc9844951f8924d11f7afde36c456849653fa2abfb2253c",
+    "engine_strength.h": "2dc7a230333def40f047fbc79b85422610ca938ee026f67696a7d9bf589678b3",
+    "engine_council.h": "571806144c1f7e1428558c1086cb27d76a73daf8ad40cc318d9a4c335ae87ff1",
+    "engine_session.h": "dc98f4bd45d89da1c98cf45492c15f30214cfb4209cd4afb0110e8d462590d74",
+    "engine_adapter.h": "3f0fd4ae613805794fe40a18e5aeede69530b1768fc735e81c2d60392d2b5aa8",
+    "engine_benchmark.cpp": "373b59aad52e614d0f316163fecb8b3fa2f9a42d9335aae790e8c82ace66a2b2",
+    "third_party/runtime/rapfi/pbrain-rapfi": "fff31bf2d2b1189769e97eecdf55f9b5dd0883dbfbb7273c7189ee93f18c6c7d",
+    "third_party/runtime/rapfi/config.toml": "d19a1514845feb149c7a146a68605ddfcd00ee674f1296850c578b1923de04c7",
+    ".run/rapfi-script-check/runtime/pbrain-rapfi": "b17e9530a234ed14a0ac91398f689787f5ab59d399523aa0b092b3295d1a3993",
+    ".run/rapfi-script-check/runtime/config.toml": "ebb2dbf732c8e60b4e4c180e309873fae98517eb0d89193f2ab0021da7a4ab1a",
+    "tools/results/moe_dual_rapfi_4t_7s_20261125/pilot/benchmark.snapshot": "7e0d7d654d2693637fb496656adb1e21ce26ce5ff8eb5f11d94477bb2d91c9d6",
+    "third_party/runtime/rapfi/mix9svqstandard_bs15.bin.lz4": "84334f5db96f45b3e36ebdde06d2259d878ae1eb347b7cf74574ac908b8d9e7d",
+    "third_party/runtime/rapfi/model210901.bin": "2fa08cb15cf240d9533548c3e011b03d46809f6858362e97ee873d0632aa2015",
+    "third_party/runtime/rapfi/mix9svqfreestyle_bsmix.bin.lz4": "6bc0d1b0ff8e1d857f7f412923cd458f38f1a435087c91ae71fec3676c23ef62",
+    "third_party/runtime/rapfi/mix9svqrenju_bs15_white.bin.lz4": "a31f318518d3b5630489054d9eb013fd5353c553999640c2bcfd8d95e6fe4e4e",
+    "third_party/runtime/rapfi/mix9svqrenju_bs15_black.bin.lz4": "7ab8c974c30da07717ce6a504616a62ac8c981500503f0ced0fadefd3f46c5ec",
+    ".run/rapfi-script-check/runtime/mix9svqstandard_bs15.bin.lz4": "84334f5db96f45b3e36ebdde06d2259d878ae1eb347b7cf74574ac908b8d9e7d",
+    ".run/rapfi-script-check/runtime/model260809.bin": "8d4f518c58f9c7abe017de383a87d2d7506c62936ea5188004b7eb1780b99393",
+    ".run/rapfi-script-check/runtime/mix9svqfreestyle_bsmix.bin.lz4": "6bc0d1b0ff8e1d857f7f412923cd458f38f1a435087c91ae71fec3676c23ef62",
+    ".run/rapfi-script-check/runtime/mix9svqrenju_bs15_white.bin.lz4": "a31f318518d3b5630489054d9eb013fd5353c553999640c2bcfd8d95e6fe4e4e",
+    ".run/rapfi-script-check/runtime/mix9svqrenju_bs15_black.bin.lz4": "7ab8c974c30da07717ce6a504616a62ac8c981500503f0ced0fadefd3f46c5ec"
+  },
+  "runtime_reference_manifest": "tools/results/moe_black_4t_7s_20261125/manifest.json",
+  "runtime_reference_inputs_verified_unchanged": {
+    "/mnt/openwebui/gomoku/third_party/runtime/rapfi/pbrain-rapfi": "fff31bf2d2b1189769e97eecdf55f9b5dd0883dbfbb7273c7189ee93f18c6c7d",
+    "/mnt/openwebui/gomoku/third_party/runtime/rapfi/config.toml": "d19a1514845feb149c7a146a68605ddfcd00ee674f1296850c578b1923de04c7",
+    "/mnt/openwebui/gomoku/third_party/runtime/alphagomoku/pbrain-agomoku": "8ab8d6a5e39a7dd0fc25a88d885242355482c6b3028089260095938136f85c6d",
+    "/mnt/openwebui/gomoku/third_party/runtime/alphagomoku/config.json": "e627f9aa3c5bf16979c56b163640342bb86e806926ed30fa21ae82f2147e734b",
+    "/mnt/openwebui/gomoku/third_party/runtime/xl/pbrain-xl": "2dedac3f37a9ee8c153befdb996553ea9b2330f7badf44c81234719a4919b704",
+    "/mnt/openwebui/gomoku/third_party/runtime/rapfi/mix9svqfreestyle_bsmix.bin.lz4": "6bc0d1b0ff8e1d857f7f412923cd458f38f1a435087c91ae71fec3676c23ef62",
+    "/mnt/openwebui/gomoku/third_party/runtime/rapfi/mix9svqrenju_bs15_black.bin.lz4": "7ab8c974c30da07717ce6a504616a62ac8c981500503f0ced0fadefd3f46c5ec",
+    "/mnt/openwebui/gomoku/third_party/runtime/rapfi/mix9svqrenju_bs15_white.bin.lz4": "a31f318518d3b5630489054d9eb013fd5353c553999640c2bcfd8d95e6fe4e4e",
+    "/mnt/openwebui/gomoku/third_party/runtime/rapfi/mix9svqstandard_bs15.bin.lz4": "84334f5db96f45b3e36ebdde06d2259d878ae1eb347b7cf74574ac908b8d9e7d",
+    "/mnt/openwebui/gomoku/third_party/runtime/rapfi/model210901.bin": "2fa08cb15cf240d9533548c3e011b03d46809f6858362e97ee873d0632aa2015",
+    "/mnt/openwebui/gomoku/third_party/runtime/alphagomoku/networks/renju_conv_8x128.bin": "33eeec670c55ad7fedf1b78bfb7f44f7f747826e03e71beeb6f5e956981db63e"
+  },
+  "termination_policy": "Stop unfinished pilot after a normal Black loss falsifies admission; never count interruption as a draw.",
+  "final_status": "rejected: 1 win, 2 losses, 1 incomplete"
+}

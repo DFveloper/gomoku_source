@@ -1,5 +1,9 @@
 # Search expert council
 
+The measurements and extra-time profile below describe the historical
+2026-11-14 implementation. See [the current four-worker deployment report](moe-4thread-deployment.md)
+for shared deadlines, the server seven-second clock and current failed strength gates.
+
 The candidate already executes original Rapfi alpha-beta/NNUE and AlphaGomoku
 search. The optional council adds a real Rapfi MCTS proposal and compares their
 root moves with one common alpha-beta search. This is a search-expert router,

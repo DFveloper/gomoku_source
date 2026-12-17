@@ -1,0 +1,63 @@
+--- a/search/searchoutput.cpp
++++ b/search/searchoutput.cpp
+@@ -17,6 +17,8 @@
+  */
+ 
+ #include "searchoutput.h"
++#include "movepick.h"
++#include <sstream>
+ 
+ #include "../config.h"
+ #include "../core/iohelper.h"
+@@ -35,6 +37,24 @@
+ 
+ void SearchPrinter::printSearchStarts(SearchThread &th, const TimeControl &tc)
+ {
++    // Use the classical engine's own normalised policy on legal candidates.
++    if ((th.options().infoMode & SearchOptions::INFO_REALTIME) && !th.engine.ctx.inPonder) {
++        MovePicker picker(th.options().rule, *th.board,
++                          MovePicker::ExtraArgs<MovePicker::ROOT> {true});
++        std::vector<std::pair<int,float>> candidates;
++        double total = 0;
++        while (Pos m = picker()) {
++            float p = picker.curMoveNormalizePolicy();
++            if (p > 0) {
++                candidates.emplace_back(m.y()*th.board->size()+m.x(), p);
++                total += p;
++            }
++        }
++        std::ostringstream values;
++        for (auto [index,p] : candidates)
++            values << ' ' << index << ':' << p / total;
++        if (total > 0) MESSAGEL("REALTIME POLICY" << values.str());
++    }
+     if (Config::GeneralCfg.messageMode == MsgMode::NORMAL) {
+         if (th.options().timeLimit && !th.engine.ctx.inPonder) {
+             MESSAGEL("OptiTime " << timeText(tc.optimum()) << " | MaxTime "
+@@ -49,7 +69,7 @@
+                                       int                rootDepth,
+                                       Pos                move)
+ {
+-    if (showRealtimeInLoop(th, tc, rootDepth) && !SearchCfg.aspirationWindow && pvIdx == 0
++    if (showRealtimeInLoop(th, tc, rootDepth) && pvIdx == 0
+         && !th.engine.ctx.inPonder.load(std::memory_order_relaxed))
+         REALTIME("POS", move, th.board->size());
+ }
+@@ -60,7 +80,7 @@
+                                      int                rootDepth,
+                                      Pos                move)
+ {
+-    if (showRealtimeInLoop(th, tc, rootDepth) && !SearchCfg.aspirationWindow && pvIdx == 0
++    if (showRealtimeInLoop(th, tc, rootDepth) && pvIdx == 0
+         && !th.engine.ctx.inPonder.load(std::memory_order_relaxed))
+         REALTIME("DONE", move, th.board->size());
+ }
+@@ -299,7 +319,7 @@
+ 
+ bool SearchPrinter::showRealtimeInLoop(SearchThread &th, const TimeControl &tc, int rootDepth)
+ {
+-    return showRealtime(th, tc, rootDepth) && tc.elapsed() >= REALTIME_MIN_ELAPSED
++    return showRealtime(th, tc, rootDepth)
+            && th.options().balanceMode != SearchOptions::BALANCE_TWO;
+ }
+ 

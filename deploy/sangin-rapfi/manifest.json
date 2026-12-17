@@ -1,0 +1,33 @@
+{
+  "source_url": "https://github.com/dhbloo/rapfi.git",
+  "source_commit": "1387d11312190ec66665d361ff07a7c70221b78a",
+  "version": "0.44.1",
+  "networks_url": "https://raw.githubusercontent.com/dhbloo/rapfi-networks",
+  "networks_commit": "7eeb19b55219a48138756293f92211a1539bab4d",
+  "files": [
+    {
+      "path": "mix9svq/mix9svqfreestyle_bsmix.bin.lz4",
+      "sha256": "6bc0d1b0ff8e1d857f7f412923cd458f38f1a435087c91ae71fec3676c23ef62"
+    },
+    {
+      "path": "mix9svq/mix9svqrenju_bs15_black.bin.lz4",
+      "sha256": "7ab8c974c30da07717ce6a504616a62ac8c981500503f0ced0fadefd3f46c5ec"
+    },
+    {
+      "path": "mix9svq/mix9svqrenju_bs15_white.bin.lz4",
+      "sha256": "a31f318518d3b5630489054d9eb013fd5353c553999640c2bcfd8d95e6fe4e4e"
+    },
+    {
+      "path": "mix9svq/mix9svqstandard_bs15.bin.lz4",
+      "sha256": "84334f5db96f45b3e36ebdde06d2259d878ae1eb347b7cf74574ac908b8d9e7d"
+    },
+    {
+      "path": "classical/model260809.bin",
+      "sha256": "8d4f518c58f9c7abe017de383a87d2d7506c62936ea5188004b7eb1780b99393"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "084bc2aebf95358b73255bd38213fdb27bfd19c6819ae7c1d0679400cf01cea1"
+    }
+  ]
+}

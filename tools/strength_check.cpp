@@ -3,10 +3,10 @@
 
 int main(int argc, char** argv) {
     using namespace gomoku;
-    const bool allocation = strong_primary_threads(6,36)==4 &&
-        strong_primary_threads(0,8)==6 && strong_primary_threads(32,4)==2 &&
+    const bool allocation = strong_primary_threads(6,36)==5 &&
+        strong_primary_threads(0,8)==7 && strong_primary_threads(32,4)==3 &&
         strong_primary_threads(32,2)==1 && strong_primary_threads(0,0)==1 &&
-        strong_primary_threads(0,128)==30;
+        strong_primary_threads(0,128)==31;
     std::printf("[%s] explicit, automatic and hardware-limited expert thread allocation\n",
                 allocation?"PASS":"FAIL");
     if (!allocation) return 1;

@@ -56,6 +56,8 @@ std::atomic<int> job_sequence{0};
 std::mutex result_mutex;
 std::string engine_temp_root;
 std::array<std::string, kEngineCount> external_engine_paths{};
+std::thread engine_worker;
+gomoku::RetainedEngine match_referee;
 std::vector<std::string> extracted_files;
 
 Rect board_box, panel_box;
@@ -247,16 +249,16 @@ bool extract_all_engines() {
     engine_temp_root = std::string(temp_dir) + "gomoku_match_engines_" +
                        std::to_string(GetCurrentProcessId());
     CreateDirectoryA(engine_temp_root.c_str(), nullptr);
-    for (const char* folder : {"carbon", "rapfi", "alpha", "xl"})
+    for (const char* folder : {"carbon", "rapfi", "alphagomoku", "xl"})
         CreateDirectoryA((engine_temp_root + "\\" + folder).c_str(), nullptr);
-    CreateDirectoryA((engine_temp_root + "\\alpha\\networks").c_str(), nullptr);
+    CreateDirectoryA((engine_temp_root + "\\alphagomoku\\networks").c_str(), nullptr);
 
     bool ok = true;
     ok &= extract_resource_file(IDR_CARBON_ENGINE, "carbon\\pbrain-carbon.exe");
     external_engine_paths[static_cast<int>(EngineVersion::CarbonClassic)] =
         engine_temp_root + "\\carbon\\pbrain-carbon.exe";
 
-    ok &= extract_resource_file(IDR_RAPFI_ENGINE, "rapfi\\pbrain-rapfi.exe");
+    ok &= extract_resource_file(IDR_RAPFI_ENGINE, "rapfi\\pbrain-rapfi_avx2.exe");
     ok &= extract_resource_file(IDR_RAPFI_CONFIG, "rapfi\\config.toml");
     ok &= extract_resource_file(IDR_RAPFI_MODEL, "rapfi\\model210901.bin");
     ok &= extract_resource_file(IDR_RAPFI_FREESTYLE, "rapfi\\mix9svqfreestyle_bsmix.bin.lz4");
@@ -265,19 +267,19 @@ bool extract_all_engines() {
     ok &= extract_resource_file(IDR_RAPFI_RENJU_WHITE, "rapfi\\mix9svqrenju_bs15_white.bin.lz4");
     ok &= extract_resource_file(IDR_RAPFI_AUTHORS, "rapfi\\AUTHORS");
     external_engine_paths[static_cast<int>(EngineVersion::Rapfi2025)] =
-        engine_temp_root + "\\rapfi\\pbrain-rapfi.exe";
+        engine_temp_root + "\\rapfi\\pbrain-rapfi_avx2.exe";
 
-    ok &= extract_resource_file(IDR_ALPHA_ENGINE, "alpha\\pbrain-AlphaGomoku.exe");
-    ok &= extract_resource_file(IDR_ALPHA_CONFIG, "alpha\\config.json");
-    ok &= extract_resource_file(IDR_ALPHA_SWAP2, "alpha\\swap2_openings.json");
-    ok &= extract_resource_file(IDR_ALPHA_RENJU_NETWORK, "alpha\\networks\\renju_conv_8x128.bin");
-    ok &= extract_resource_file(IDR_ALPHA_LIBDL, "alpha\\libdl.dll");
-    ok &= extract_resource_file(IDR_ALPHA_LIBGCC, "alpha\\libgcc_s_seh-1.dll");
-    ok &= extract_resource_file(IDR_ALPHA_LIBGOMP, "alpha\\libgomp-1.dll");
-    ok &= extract_resource_file(IDR_ALPHA_LIBSTDCPP, "alpha\\libstdc++-6.dll");
-    ok &= extract_resource_file(IDR_ALPHA_LIBWINPTHREAD, "alpha\\libwinpthread-1.dll");
+    ok &= extract_resource_file(IDR_ALPHA_ENGINE, "alphagomoku\\pbrain-AlphaGomoku.exe");
+    ok &= extract_resource_file(IDR_ALPHA_CONFIG, "alphagomoku\\config.json");
+    ok &= extract_resource_file(IDR_ALPHA_SWAP2, "alphagomoku\\swap2_openings.json");
+    ok &= extract_resource_file(IDR_ALPHA_RENJU_NETWORK, "alphagomoku\\networks\\renju_conv_8x128.bin");
+    ok &= extract_resource_file(IDR_ALPHA_LIBDL, "alphagomoku\\libdl.dll");
+    ok &= extract_resource_file(IDR_ALPHA_LIBGCC, "alphagomoku\\libgcc_s_seh-1.dll");
+    ok &= extract_resource_file(IDR_ALPHA_LIBGOMP, "alphagomoku\\libgomp-1.dll");
+    ok &= extract_resource_file(IDR_ALPHA_LIBSTDCPP, "alphagomoku\\libstdc++-6.dll");
+    ok &= extract_resource_file(IDR_ALPHA_LIBWINPTHREAD, "alphagomoku\\libwinpthread-1.dll");
     external_engine_paths[static_cast<int>(EngineVersion::AlphaGomoku2026)] =
-        engine_temp_root + "\\alpha\\pbrain-AlphaGomoku.exe";
+        engine_temp_root + "\\alphagomoku\\pbrain-AlphaGomoku.exe";
 
     ok &= extract_resource_file(IDR_XL_ENGINE, "xl\\pbrain-xl.exe");
     external_engine_paths[static_cast<int>(EngineVersion::XLNiren)] =
@@ -286,117 +288,31 @@ bool extract_all_engines() {
 }
 
 void cleanup_extracted_engines() {
+    if(engine_worker.joinable())engine_worker.join();
+    match_referee.reset();gomoku::adaptive_engine_sessions().reset();
     for (auto it = extracted_files.rbegin(); it != extracted_files.rend(); ++it) DeleteFileA(it->c_str());
-    RemoveDirectoryA((engine_temp_root + "\\alpha\\networks").c_str());
-    for (const char* folder : {"carbon", "rapfi", "alpha", "xl"})
+    RemoveDirectoryA((engine_temp_root + "\\alphagomoku\\networks").c_str());
+    for (const char* folder : {"carbon", "rapfi", "alphagomoku", "xl"})
         RemoveDirectoryA((engine_temp_root + "\\" + folder).c_str());
     if (!engine_temp_root.empty()) RemoveDirectoryA(engine_temp_root.c_str());
-}
-
-bool write_pipe(HANDLE pipe, const std::string& text) {
-    DWORD written = 0;
-    return WriteFile(pipe, text.data(), static_cast<DWORD>(text.size()), &written, nullptr) &&
-           written == text.size();
 }
 
 Move external_best_move(EngineVersion version,
                       const std::array<int, gomoku::kMaxBoard * gomoku::kMaxBoard>& snapshot,
                       const std::vector<Move>& moves, int player, int depth,
-                      int job, std::string& error) {
-    const std::string& engine_path = external_engine_paths[static_cast<int>(version)];
-    if (engine_path.empty()) {
-        error = std::string(engine_name(version)) + " resource extraction failed";
-        return {-1, -1};
-    }
-    SECURITY_ATTRIBUTES security{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
-    HANDLE child_stdout_read = nullptr, child_stdout_write = nullptr;
-    HANDLE child_stdin_read = nullptr, child_stdin_write = nullptr;
-    if (!CreatePipe(&child_stdout_read, &child_stdout_write, &security, 0) ||
-        !CreatePipe(&child_stdin_read, &child_stdin_write, &security, 0)) {
-        error = std::string(engine_name(version)) + " pipe creation failed";
-        return {-1, -1};
-    }
-    SetHandleInformation(child_stdout_read, HANDLE_FLAG_INHERIT, 0);
-    SetHandleInformation(child_stdin_write, HANDLE_FLAG_INHERIT, 0);
-    STARTUPINFOA startup{};
-    startup.cb = sizeof(startup);
-    startup.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
-    startup.wShowWindow = SW_HIDE;
-    startup.hStdOutput = child_stdout_write;
-    startup.hStdError = child_stdout_write;
-    startup.hStdInput = child_stdin_read;
-    PROCESS_INFORMATION process{};
-    std::vector<char> command(engine_path.begin(), engine_path.end());
-    command.push_back('\0');
-    std::string working_dir = engine_path.substr(0, engine_path.find_last_of("\\/"));
-    BOOL created = CreateProcessA(nullptr, command.data(), nullptr, nullptr, TRUE,
-                                  CREATE_NO_WINDOW, nullptr, working_dir.c_str(), &startup, &process);
-    CloseHandle(child_stdout_write);
-    CloseHandle(child_stdin_read);
-    if (!created) {
-        CloseHandle(child_stdout_read);
-        CloseHandle(child_stdin_write);
-        error = std::string(engine_name(version)) + " process launch failed";
-        return {-1, -1};
-    }
-
-    int turn_time_ms = std::min(16000, 250 * (1 << std::max(0, depth - 1)));
-    if (version == EngineVersion::CarbonClassic) turn_time_ms = 180000;
-    std::string input = "START 15\nINFO timeout_turn " + std::to_string(turn_time_ms) +
-                        "\nINFO timeout_match 1800000\n";
-    input += "INFO rule 4\nINFO max_depth " + std::to_string(depth) + "\nBOARD\n";
-    for (size_t i = 0; i < moves.size(); ++i) {
-        int absolute_stone = (i % 2 == 0) ? 1 : 2;
-        int stone = absolute_stone == player ? 1 : 2;  // Gomocup: 1=engine, 2=opponent.
-        input += std::to_string(moves[i].c) + "," + std::to_string(moves[i].r) +
-                 "," + std::to_string(stone) + "\n";
-    }
-    input += "DONE\nEND\n";
-    if (!write_pipe(child_stdin_write, input))
-        error = std::string(engine_name(version)) + " command write failed";
-    CloseHandle(child_stdin_write);
-
-    std::string output;
-    Move result{-1, -1};
-    auto deadline = std::chrono::steady_clock::now() +
-                    std::chrono::milliseconds(std::max(30000, turn_time_ms + 15000));
-    while (std::chrono::steady_clock::now() < deadline && result.r == -1) {
-        if (job_sequence.load() != job) {
-            TerminateProcess(process.hProcess, 2);
-            error = std::string(engine_name(version)) + " search cancelled";
-            break;
-        }
-        DWORD available = 0;
-        if (PeekNamedPipe(child_stdout_read, nullptr, 0, nullptr, &available, nullptr) && available) {
-            char buffer[512];
-            DWORD read = 0;
-            if (ReadFile(child_stdout_read, buffer, std::min<DWORD>(available, sizeof(buffer)),
-                         &read, nullptr) && read) {
-                output.append(buffer, buffer + read);
-                size_t line_end = 0;
-                while ((line_end = output.find('\n')) != std::string::npos) {
-                    std::string line = output.substr(0, line_end);
-                    output.erase(0, line_end + 1);
-                    int x = -1, y = -1;
-                    if (std::sscanf(line.c_str(), "%d,%d", &x, &y) == 2 &&
-                        gomoku::ok(kSize, y, x)) result = {y, x};
-                }
-            }
-        }
-        if (WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0 && result.r == -1) break;
-        Sleep(10);
-    }
-    if (result.r == -1 && error.empty()) {
-        error = std::string(engine_name(version)) + " returned no move";
-        TerminateProcess(process.hProcess, 3);
-    }
-    WaitForSingleObject(process.hProcess, 1000);
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
-    CloseHandle(child_stdout_read);
+                      const std::atomic<bool>* cancel, std::string& error) {
     (void)snapshot;
-    (void)player;
-    return result;
+    gomoku::ExternalEngineRequest request;
+    request.version=version;request.moves=moves;request.player=player;
+    request.level=depth;request.board_size=kSize;request.threads=4;
+    request.program=external_engine_paths[static_cast<int>(version)];request.cancel=cancel;
+    const int budget=gomoku::strong_turn_budget_ms();
+    request.turn_time_ms=std::max(1,budget-std::min(400,budget/10));
+    request.deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(budget-std::min(100,budget/10));
+    if(version==EngineVersion::Rapfi2025) {
+        auto result=match_referee.think(request);error=result.error;return result.move;
+    }
+    return gomoku::run_external_engine(request,error);
 }
 
 void start_engine_turn() {
@@ -415,29 +331,28 @@ void start_engine_turn() {
         move_ready = false;
         pending_error.clear();
     }
-    std::thread([snapshot, moves, player, config, opponent_config, job]() {
+    if(engine_worker.joinable())engine_worker.join();
+    engine_worker=std::thread([snapshot, moves, player, config, opponent_config, job]() {
         auto started = std::chrono::steady_clock::now();
         Move move{-1, -1};
         std::string error;
+        std::atomic<bool> stop{false},done{false};
+        std::thread monitor([&] {
+            while(!done.load()) {
+                if(job_sequence.load()!=job){stop=true;break;}
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+        });
         if (config.version == EngineVersion::CurrentV3) {
             int local[gomoku::kMaxBoard][gomoku::kMaxBoard] = {};
             for (int r = 0; r < kSize; ++r)
                 for (int c = 0; c < kSize; ++c)
                     local[r][c] = snapshot[r * gomoku::kMaxBoard + c];
-            gomoku::EnsembleConfig council;
-            council.nominal_budget_ms = 5000;
-            council.completion_grace_ms = 2000;
-            council.expert_budget_fraction = 1.0;
-            council.expert_startup_ms = 0;
-            council.prefer_consensus = true;
-            council.expert_program = external_engine_paths[static_cast<int>(EngineVersion::Rapfi2025)];
-            council.extra_experts.push_back({EngineVersion::AlphaGomoku2026,
-                external_engine_paths[static_cast<int>(EngineVersion::AlphaGomoku2026)]});
-            move = gomoku::choose_ensemble_move(local, kSize, moves, player,
-                config.depth, {}, council).move;
+            move = gomoku::choose_strong_move(local, kSize, moves, player,
+                config.depth, 4, engine_temp_root, error, &stop, opponent_config.version);
         } else if (static_cast<int>(config.version) >= static_cast<int>(EngineVersion::CarbonClassic)) {
             move = external_best_move(config.version, snapshot, moves, player,
-                                      config.depth, job, error);
+                                      config.depth, &stop, error);
         } else {
             int local[gomoku::kMaxBoard][gomoku::kMaxBoard] = {};
             for (int r = 0; r < kSize; ++r)
@@ -446,8 +361,9 @@ void start_engine_turn() {
             gomoku::OpponentStyle style = gomoku::analyze_opponent_style(kSize, moves, 3 - player);
             move = gomoku::choose_versioned_move(local, kSize, player, config.depth,
                                                   config.version, &style, 0,
-                                                  last_move_for(moves, player));
+                                                  last_move_for(moves, player), &stop);
         }
+        done=true;monitor.join();
         long long elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now() - started).count();
         std::lock_guard<std::mutex> lock(result_mutex);
@@ -456,7 +372,7 @@ void start_engine_turn() {
         pending_error = error;
         last_search_ms = elapsed;
         move_ready = true;
-    }).detach();
+    });
 }
 
 void finish_with_winner(int player, const std::string& reason = {}) {

@@ -1,0 +1,84 @@
+[
+  {
+    "log": "rapfi_00.log",
+    "final": {
+      "star_case": "0",
+      "opponent": "4",
+      "start": "3,3",
+      "lumen": "black",
+      "winner": "2",
+      "plies": "112",
+      "lumen_avg_ms": "4585",
+      "lumen_max_ms": "6096",
+      "opponent_avg_ms": "4657",
+      "opponent_max_ms": "6430",
+      "termination": "normal",
+      "status": "FAIL",
+      "error": "none"
+    },
+    "complete_comparisons": 24,
+    "promoted": 4,
+    "shallow_abstentions": 7,
+    "agreement_deepens": 18,
+    "stopped_after_gate_failure": false,
+    "observed_plies": 111
+  },
+  {
+    "log": "rapfi_04.log",
+    "final": null,
+    "complete_comparisons": 8,
+    "promoted": 0,
+    "shallow_abstentions": 17,
+    "agreement_deepens": 24,
+    "stopped_after_gate_failure": true,
+    "observed_plies": 105
+  },
+  {
+    "log": "rapfi_16.log",
+    "final": {
+      "star_case": "16",
+      "opponent": "4",
+      "start": "11,11",
+      "lumen": "black",
+      "winner": "2",
+      "plies": "102",
+      "lumen_avg_ms": "4994",
+      "lumen_max_ms": "6505",
+      "opponent_avg_ms": "5195",
+      "opponent_max_ms": "6426",
+      "termination": "normal",
+      "status": "FAIL",
+      "error": "none"
+    },
+    "complete_comparisons": 14,
+    "promoted": 2,
+    "shallow_abstentions": 17,
+    "agreement_deepens": 14,
+    "stopped_after_gate_failure": false,
+    "observed_plies": 101
+  },
+  {
+    "log": "alpha_12.log",
+    "final": {
+      "star_case": "12",
+      "opponent": "5",
+      "start": "11,3",
+      "lumen": "black",
+      "winner": "1",
+      "plies": "55",
+      "lumen_avg_ms": "3557",
+      "lumen_max_ms": "6239",
+      "opponent_avg_ms": "3726",
+      "opponent_max_ms": "6547",
+      "termination": "normal",
+      "status": "PASS",
+      "error": "none"
+    },
+    "complete_comparisons": 1,
+    "promoted": 0,
+    "shallow_abstentions": 5,
+    "agreement_deepens": 1,
+    "stopped_after_gate_failure": false,
+    "observed_plies": 54
+  }
+]

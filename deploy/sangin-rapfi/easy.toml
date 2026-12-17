@@ -1,0 +1,16 @@
+[requirement]
+min_version = [0,44,1]
+
+[general]
+default_thread_num = 1
+message_mode = "normal"
+coord_conversion_mode = "none"
+default_candidate_range = "square3_line4"
+default_tt_size_kb = 32768
+
+[model]
+binary_file = "model210901.bin"
+
+[search]
+aspiration_window = true
+max_search_depth = 11

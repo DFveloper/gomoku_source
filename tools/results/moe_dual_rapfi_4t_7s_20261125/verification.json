@@ -1,0 +1,24 @@
+{
+  "frozen_pilot_inputs_unchanged": true,
+  "software_tests": 17,
+  "extra_checks": [
+    "hung proposal shares clock",
+    "proposal config changes invalidate resume"
+  ],
+  "target_tested": false,
+  "default_engine_changed": false,
+  "source_hashes": {
+    "tools/dual_rapfi_suite.cpp": "15e768d86658c9d21c250209fe80a71da07d5b4cac5a04b5596f71b0b6c8d339",
+    "tools/session_invariants.cpp": "23b8ee193c05de5a92f73f35164d6a35d463c4b21b12c3067ea52d37389f2a88",
+    "scripts/start_sangin_dual_rapfi.ps1": "d164dfa18af177a6a76e682d9735863a322c353610c7d5117b0a25a8473defe8",
+    "scripts/validate_star_points.py": "54b4289a119833bb77678c66711a301d4cc2513f8b9a05337f36b3dc7c8aa7c2",
+    "scripts/test_validate_star_points.py": "56a66eba4e495908bae9045055d793a3b95387330260523677ba82d1585a14a8",
+    "docs/moe-dual-rapfi.md": "cad4f8cae462b49d3548779bc1dc9b54a81612cff8f40c5c498d97d5cf6f2f40"
+  },
+  "pilot_completed_games": 3,
+  "pilot_wins": 1,
+  "pilot_losses": 2,
+  "pilot_incomplete_stopped_after_failure": 1,
+  "full_27_game_gate_started": false,
+  "admission_passed": false
+}

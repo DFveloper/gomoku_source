@@ -1,0 +1,106 @@
+[sangin] Preparing GPU before the game clock; initial OpenCL tuning can take several minutes.
+2026-11-25 14:32:09+0900: Running with following config:
+VCNRule = NOVC
+allowResignation = false
+basicRule = RENJU
+firstPassWin = false
+homeDataDir = /mnt/openwebui/gomoku/.run/katagomo-p620-cache
+lagBuffer = 0.1
+logAllGTPCommunication = false
+logSearchInfo = false
+logToStderr = true
+maxMoves = 0
+maxTime = 3.0
+nnMaxBatchSize = 1
+numSearchThreads = 1
+openclGpuToUse = 2
+openclUseFP16 = false
+ponderingEnabled = false
+resignConsecTurns = 3
+resignThreshold = -1.0
+startupPrintMessageToStderr = true
+
+2026-11-25 14:32:09+0900: GTP Engine starting...
+2026-11-25 14:32:09+0900: KataGo v1.12.4
+2026-11-25 14:32:09+0900: Using basicruleRENJUvcnruleNOVCfirstpasswin0maxmoves0 rules initially, unless GTP/GUI overrides this
+2026-11-25 14:32:09+0900: Using 1 CPU thread(s) for search
+2026-11-25 14:32:09+0900: nnRandSeed0 = 14591939936843448153
+2026-11-25 14:32:09+0900: After dedups: nnModelFile0 = /mnt/openwebui/gomoku/.run/katagomo-models/zhizi_renju28b_s1600.bin.gz useFP16 false useNHWC auto
+2026-11-25 14:32:09+0900: Initializing neural net buffer to be size 15 * 15 exactly
+2026-11-25 14:32:14+0900: Found OpenCL Platform 0: NVIDIA CUDA (NVIDIA Corporation) (OpenCL 3.0 CUDA 13.0.100)
+2026-11-25 14:32:14+0900: Found 3 device(s) on platform 0 with type CPU or GPU or Accelerator
+2026-11-25 14:32:14+0900: Found OpenCL Platform 1: AMD Accelerated Parallel Processing (Advanced Micro Devices, Inc.) (OpenCL 2.1 AMD-APP (3581.0))
+2026-11-25 14:32:14+0900: Found 0 device(s) on platform 1 with type CPU or GPU or Accelerator, skipping
+2026-11-25 14:32:14+0900: Found OpenCL Device 0: Tesla V100-SXM2-16GB (NVIDIA Corporation) (score 11000300)
+2026-11-25 14:32:14+0900: Found OpenCL Device 1: Tesla V100-SXM2-16GB (NVIDIA Corporation) (score 11000300)
+2026-11-25 14:32:14+0900: Found OpenCL Device 2: Quadro P620 (NVIDIA Corporation) (score 11000300)
+2026-11-25 14:32:14+0900: Creating context for OpenCL Platform: NVIDIA CUDA (NVIDIA Corporation) (OpenCL 3.0 CUDA 13.0.100)
+2026-11-25 14:32:14+0900: Using OpenCL Device 2: Quadro P620 (NVIDIA Corporation) OpenCL 3.0 CUDA (Extensions: cl_khr_global_int32_base_atomics cl_khr_global_int32_extended_atomics cl_khr_local_int32_base_atomics cl_khr_local_int32_extended_atomics cl_khr_fp64 cl_khr_3d_image_writes cl_khr_byte_addressable_store cl_khr_icd cl_khr_gl_sharing cl_nv_compiler_options cl_nv_device_attribute_query cl_nv_pragma_unroll cl_nv_copy_opts cl_khr_gl_event cl_nv_create_buffer cl_khr_int64_base_atomics cl_khr_int64_extended_atomics cl_nv_kernel_attribute cl_khr_device_uuid cl_khr_pci_bus_info cl_khr_external_semaphore cl_khr_external_memory cl_khr_external_semaphore_opaque_fd cl_khr_external_memory_opaque_fd cl_khr_semaphore)
+2026-11-25 14:32:14+0900: Loaded tuning parameters from: /mnt/openwebui/gomoku/.run/katagomo-p620-cache/opencltuning/tune11_gpuQuadroP620_x15_y15_c512_mv102.txt
+2026-11-25 14:32:14+0900: OpenCL backend thread 0: Device 2 Model version 102
+2026-11-25 14:32:14+0900: OpenCL backend thread 0: Device 2 Model name: zhizigo_renju28b-b28c512nbt-s1617930240-d2051476833
+2026-11-25 14:32:17+0900: OpenCL backend thread 0: Device 2 FP16Storage false FP16Compute false FP16TensorCores false FP16TensorCoresFor1x1 false
+2026-11-25 14:32:17+0900: Loaded neural net with nnXLen 15 nnYLen 15
+2026-11-25 14:32:17+0900: Initializing board with boardXSize 15 boardYSize 15
+2026-11-25 14:32:17+0900: Loaded config /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+2026-11-25 14:32:17+0900: Loaded model /mnt/openwebui/gomoku/.run/katagomo-models/zhizi_renju28b_s1600.bin.gz
+2026-11-25 14:32:17+0900: Model name: zhizigo_renju28b-b28c512nbt-s1617930240-d2051476833
+2026-11-25 14:32:17+0900: GTP ready, beginning main protocol loop
+MESSAGE QQ:2658628026
+MESSAGE Source code: (https://github.com/hzyhhzy/KataGomo/tree/Gom2026)
+MESSAGE Board Size: 15
+MESSAGE Loaded config /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+MESSAGE Loaded model /mnt/openwebui/gomoku/.run/katagomo-models/zhizi_renju28b_s1600.bin.gz
+MESSAGE Model name: zhizigo_renju28b-b28c512nbt-s1617930240-d2051476833
+MESSAGE GTP ready, beginning main protocol loop
+OK
+name="KataGomo", version="20250417", author="HZY", country="China", email="2658628026@qq.com", others="Modified from Lightvector's Katago. Source code: https://github.com/hzyhhzy/KataGomo/tree/Gom2024 
+[sangin] GPU model loaded; ready for bounded proposals.
+sangin-council plies=1 complete=0 promoted=0 depth=14 floor=14 reason=incomplete-roots gpu=8,6
+sangin source=expert-delegated workers=4 experts=2/2 depth=14 ms=6557 move=6,7 error=
+ply=2 player=2 engine=2 move=6,7 elapsed_ms=6557 error=none
+ply=3 player=1 engine=4 move=6,6 elapsed_ms=6387 error=none
+sangin-council plies=3 complete=1 promoted=1 depth=16 floor=15 reason=common-search gpu=8,8
+sangin source=expert-arbitrated workers=4 experts=2/2 depth=16 ms=6499 move=8,8 error=
+ply=4 player=2 engine=2 move=8,8 elapsed_ms=6499 error=none
+ply=5 player=1 engine=4 move=5,6 elapsed_ms=6187 error=none
+sangin source=expert-delegated workers=4 experts=2/2 depth=17 ms=6505 move=7,6 error=
+ply=6 player=2 engine=2 move=7,6 elapsed_ms=6505 error=none
+ply=7 player=1 engine=4 move=5,8 elapsed_ms=6186 error=none
+sangin-council plies=7 complete=1 promoted=0 depth=23 floor=15 reason=keep-primary gpu=5,7
+sangin source=expert-delegated workers=4 experts=2/2 depth=23 ms=6543 move=5,4 error=
+ply=8 player=2 engine=2 move=5,4 elapsed_ms=6543 error=none
+ply=9 player=1 engine=4 move=6,5 elapsed_ms=5871 error=none
+sangin source=expert-delegated workers=4 experts=2/2 depth=26 ms=5933 move=4,7 error=
+ply=10 player=2 engine=2 move=4,7 elapsed_ms=5933 error=none
+ply=11 player=1 engine=4 move=5,7 elapsed_ms=3374 error=none
+sangin source=expert-delegated workers=4 experts=2/2 depth=26 ms=1434 move=5,9 error=
+ply=12 player=2 engine=2 move=5,9 elapsed_ms=1434 error=none
+ply=13 player=1 engine=4 move=7,5 elapsed_ms=1131 error=none
+sangin source=expert-delegated workers=4 experts=2/2 depth=26 ms=1462 move=8,4 error=
+ply=14 player=2 engine=2 move=8,4 elapsed_ms=1462 error=none
+ply=15 player=1 engine=4 move=6,8 elapsed_ms=693 error=none
+sangin-council plies=15 complete=1 promoted=0 depth=26 floor=26 reason=keep-primary gpu=3,9
+sangin source=expert-delegated workers=4 experts=2/2 depth=26 ms=2531 move=4,8 error=
+ply=16 player=2 engine=2 move=4,8 elapsed_ms=2531 error=none
+ply=17 player=1 engine=4 move=5,5 elapsed_ms=911 error=none
+sangin source=expert-delegated workers=4 experts=2/2 depth=26 ms=1387 move=4,5 error=
+ply=18 player=2 engine=2 move=4,5 elapsed_ms=1387 error=none
+ply=19 player=1 engine=4 move=4,6 elapsed_ms=111 error=none
+sangin source=expert-delegated workers=4 experts=2/2 depth=26 ms=1393 move=3,5 error=
+ply=20 player=2 engine=2 move=3,5 elapsed_ms=1393 error=none
+ply=21 player=1 engine=4 move=6,4 elapsed_ms=340 error=none
+sangin source=expert-delegated workers=4 experts=2/2 depth=26 ms=1374 move=7,3 error=
+ply=22 player=2 engine=2 move=7,3 elapsed_ms=1374 error=none
+ply=23 player=1 engine=4 move=9,5 elapsed_ms=367 error=none
+sangin source=local-tactics workers=4 experts=0/0 depth=0 ms=0 move=8,5 error=
+ply=24 player=2 engine=2 move=8,5 elapsed_ms=0 error=none
+ply=25 player=1 engine=4 move=8,6 elapsed_ms=38 error=none
+sangin source=local-tactics workers=4 experts=0/0 depth=0 ms=0 move=10,4 error=
+ply=26 player=2 engine=2 move=10,4 elapsed_ms=0 error=none
+ply=27 player=1 engine=4 move=5,3 elapsed_ms=8 error=none
+sangin source=local-tactics workers=4 experts=0/0 depth=0 ms=0 move=4,2 error=
+ply=28 player=2 engine=2 move=4,2 elapsed_ms=0 error=none
+ply=29 player=1 engine=4 move=9,7 elapsed_ms=7 error=none
+star_case=9 opponent=4 start=7,7 lumen=white winner=1 plies=29 lumen_avg_ms=2972 lumen_max_ms=6557 opponent_avg_ms=2257 opponent_max_ms=6387 termination=normal status=FAIL error=none
+moves=7,7 6,7 6,6 8,8 5,6 7,6 5,8 5,4 6,5 4,7 5,7 5,9 7,5 8,4 6,8 4,8 5,5 4,5 4,6 3,5 6,4 7,3 9,5 8,5 8,6 10,4 5,3 4,2 9,7

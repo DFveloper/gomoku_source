@@ -8,12 +8,30 @@ using namespace gomoku;
 // Run this executable under a different filename to provide a deterministic
 // child process. This exercises the same pipes/lifecycle on Linux and Windows.
 int fake_engine(const std::string& mode) {
-    int size=15,requests=0,nbest=1;
+    if(mode.find("startup-exit")!=std::string::npos)return 0;
+    int size=15,requests=0,nbest=1,threads=1;
     std::vector<std::tuple<int,int,int>> stones;
     std::vector<Move> blocked;
     auto answer=[&] {
         ++requests;
+        if(mode.find("dual-primary")!=std::string::npos&&threads!=(requests==1?3:4))std::exit(10);
+        if(mode.find("dual-proposer")!=std::string::npos&&threads!=1)std::exit(11);
+        if((mode.find("threads4")!=std::string::npos&&threads!=4)||
+           (mode.find("phase")!=std::string::npos&&threads!=(requests==1?3:4)))std::exit(6);
         if (mode.find("exit")!=std::string::npos) std::exit(0);
+        if(mode.find("stable")!=std::string::npos) {
+            std::cout<<"MESSAGE REALTIME BEST 0,0"<<std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(70));
+            std::cout<<"INFO PV 0\nINFO BESTLINE 1,0\nINFO PV DONE"<<std::endl;
+            std::string command;
+            if(std::getline(std::cin,command) && command=="STOP")std::cout<<"1,0"<<std::endl;
+            return;
+        }
+        if (mode.find("pvstall")!=std::string::npos) {
+            std::cout<<"INFO PV 0\nINFO NUMPV 2\nINFO DEPTH 8\nINFO EVAL 100\nINFO BESTLINE 0,0\nINFO PV DONE\n"
+                     <<"INFO PV 1\nINFO NUMPV 2\nINFO DEPTH 8\nINFO EVAL 200\nINFO BESTLINE 1,0\nINFO PV DONE\n"
+                     <<"INFO PV 0\nINFO NUMPV 2\nINFO DEPTH 9\nINFO EVAL 9000\nINFO BESTLINE 0,0\nINFO PV DONE"<<std::endl;
+        }
         if (mode.find("stall")!=std::string::npos) std::this_thread::sleep_for(std::chrono::seconds(30));
         if (mode.find("illegal")!=std::string::npos) {std::cout<<"99,99"<<std::endl;return;}
         if (mode.find("foul")!=std::string::npos) {std::cout<<"7,7"<<std::endl;return;}
@@ -22,6 +40,7 @@ int fake_engine(const std::string& mode) {
         for (auto [r,c,side]:stones) board[r][c]=side==1?self:3-self;
         Move move{-1,-1};
         for (int r=0;r<size&&move.r<0;++r) for (int c=0;c<size;++c) {
+            if(mode.find("alternate")!=std::string::npos&&r==0&&c==0)continue;
             if (std::any_of(blocked.begin(),blocked.end(),[&](Move m){return m.r==r&&m.c==c;})) continue;
             if (is_legal_move(board,size,self,{r,c})) {move={r,c};break;}
         }
@@ -43,7 +62,11 @@ int fake_engine(const std::string& mode) {
     };
     std::string line;
     while (std::getline(std::cin,line)) {
-        if (line.rfind("START ",0)==0) {size=std::stoi(line.substr(6));std::cout<<"OK"<<std::endl;}
+        if(mode.find("dual-proposer")!=std::string::npos&&line=="INFO search_type mcts")std::exit(12);
+        if(mode.find("generic")!=std::string::npos&&(line.rfind("YX",0)==0||line.rfind("INFO search_type",0)==0))std::exit(7);
+        if(line.rfind("INFO max_depth",0)==0)std::exit(8);
+        if(line.rfind("INFO thread_num ",0)==0) {threads=std::stoi(line.substr(16));}
+        else if (line.rfind("START ",0)==0) {size=std::stoi(line.substr(6));std::cout<<"OK"<<std::endl;}
         else if (line=="ABOUT") std::cout<<"name=\"fake\""<<std::endl;
         else if (line=="YXBLOCKRESET") blocked.clear();
         else if (line=="BOARD"||line=="YXBOARD") {
@@ -65,7 +88,11 @@ int fake_engine(const std::string& mode) {
 int main(int argc,char** argv) {
     const auto executable=std::filesystem::absolute(argv[0]);
     const std::string name=executable.filename().string();
-    if (name.find("fake-retained")!=std::string::npos) return fake_engine(name);
+    if (name.find("fake-retained")!=std::string::npos) {
+        if(name.find("args")!=std::string::npos&&(argc!=6||std::string(argv[1])!="gom"||
+            std::string(argv[2])!="-model"||std::string(argv[4])!="-config"))return 9;
+        return fake_engine(name);
+    }
     int failures=0;
     auto check=[&](bool value,const char* message) {
         std::printf("[%s] %s\n",value?"PASS":"FAIL",message);if(!value)++failures;
@@ -101,7 +128,7 @@ int main(int argc,char** argv) {
             ""
 #endif
         );
-        std::filesystem::copy_file(executable,path);
+        if(!std::filesystem::exists(path))std::filesystem::copy_file(executable,path);
         std::filesystem::permissions(path,std::filesystem::status(executable).permissions());
         return path;
     };
@@ -110,6 +137,13 @@ int main(int argc,char** argv) {
         ExternalEngineRequest request;
         request.program=program("normal");request.moves={{7,7}};request.player=2;
         request.turn_time_ms=200;request.threads=1;
+        request.program=program("stable");
+        request.deadline=std::chrono::steady_clock::now()+std::chrono::seconds(2);
+        auto stable=engine.think(request,{},1,{},120);
+        check(stable.move.c==1 && stable.move.r==0 && stable.elapsed_ms>=185,
+            "a new leading move resets the timer before STOP and a validated reply");
+        request.deadline=std::chrono::steady_clock::time_point::max();
+        request.program=program("normal");
         auto first=engine.think(request);
         check(first.move.r==0&&first.move.c==0&&first.score==101,"first query returns legal analyzed move");
         request.moves.push_back(first.move);request.moves.push_back({0,1});
@@ -124,6 +158,15 @@ int main(int argc,char** argv) {
         auto objective=engine.think(request);
         check(objective.score==101,"changed draw utility resets incompatible transposition bounds");
         check(engine.think(request).score==102,"unchanged non-loss utility retains search state");
+        engine.reset();
+        check(engine.think(request).score==101,"explicit shutdown releases the child and resets its retained table");
+        request.program=program("generic");request.rapfi_extensions=false;request.prefer_nonloss=false;
+        auto generic_first=engine.think(request);
+        request.moves={{7,7}};
+        auto generic_new_game=engine.think(request);
+        check(generic_first.score==101&&generic_new_game.score==102,
+            "generic BOARD reconstruction retains loaded GPU resources across divergent histories");
+        request.rapfi_extensions=true;
         request.program=program("multipv");
         const auto multipv=engine.think(request);
         check(multipv.score==135&&multipv.depth==42&&multipv.candidates.size()==2,
@@ -136,10 +179,37 @@ int main(int argc,char** argv) {
         request.program=program("illegal");
         auto illegal=engine.think(request);
         check(illegal.move.r<0&&!illegal.error.empty(),"illegal child replies cannot become engine moves");
+        request.program=program("startup-exit");
+        request.deadline=std::chrono::steady_clock::now()+std::chrono::seconds(2);
+        const auto early_started=std::chrono::steady_clock::now();
+        const auto early_exit=engine.think(request);
+        check(early_exit.move.r<0&&!early_exit.error.empty()&&
+            std::chrono::steady_clock::now()-early_started<std::chrono::milliseconds(500),
+            "a child that exits during initialization fails immediately instead of spending the readiness clock");
+        request.deadline=std::chrono::steady_clock::time_point::max();
         request.program=program("exit");
         auto exited=engine.think(request);
         check(exited.move.r<0&&!exited.error.empty(),"child exit is a recoverable error");
         request.program=program("stall");
+        request.deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(150);
+        auto deadline_started=std::chrono::steady_clock::now();
+        auto timeout=engine.think(request);
+        check(timeout.move.r<0&&!timeout.error.empty()&&
+            std::chrono::steady_clock::now()-deadline_started<std::chrono::seconds(1),
+            "shared deadline stops and reaps a stalled retained child");
+        request.program=program("pvstall");
+        request.deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(150);
+        const auto saved=engine.think(request,{{0,0},{0,1}},2);
+        check(saved.error.empty()&&saved.move.r==0&&saved.move.c==1&&saved.score==200&&saved.depth==8,
+            "deadline keeps the last complete common-depth iteration, never a partial deeper leader");
+        request.program=program("stall");
+        request.deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(150);
+        std::string timeout_error;deadline_started=std::chrono::steady_clock::now();
+        auto fresh_timeout=run_external_engine(request,timeout_error);
+        check(fresh_timeout.r<0&&!timeout_error.empty()&&
+            std::chrono::steady_clock::now()-deadline_started<std::chrono::seconds(1),
+            "shared deadline also bounds a stalled stateless child and its cleanup");
+        request.deadline=std::chrono::steady_clock::time_point::max();
         std::atomic<bool> stop{false};request.cancel=&stop;
         std::thread cancel([&]{std::this_thread::sleep_for(std::chrono::milliseconds(100));stop=true;});
         const auto started=std::chrono::steady_clock::now();

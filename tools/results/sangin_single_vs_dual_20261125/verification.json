@@ -1,0 +1,37 @@
+{
+  "source_hashes": {
+    "scripts/compare_sangin_profiles.py": "81ed0b04953e2236d2d2b25cbdf62dc4c473ec12cd6cc8c43b15ebf8de767210",
+    "scripts/test_compare_sangin_profiles.py": "005a983115f7a5606937a7971096c952be95e8ddf62a6d21de39a8e936d79c27",
+    "scripts/validate_star_points.py": "bf72adcdd8b41923004a7bce824de2203ee66f47e7f0a0ea9c6b29985d4ab199",
+    "scripts/test_validate_star_points.py": "56a66eba4e495908bae9045055d793a3b95387330260523677ba82d1585a14a8"
+  },
+  "runner_regression_tests": 29,
+  "comparison_tests": 6,
+  "device_tested": false,
+  "default_engine_changed": false,
+  "state": "complete: equal points, no promotion",
+  "all_54_games_complete": true,
+  "profiles": [
+    {
+      "profile": "single",
+      "games": 27,
+      "wins": 23,
+      "draws": 3,
+      "losses": 1,
+      "candidate_max_ms": 6348,
+      "opponent_max_ms": 6566,
+      "all_games_valid_and_on_time": true
+    },
+    {
+      "profile": "dual",
+      "games": 27,
+      "wins": 23,
+      "draws": 3,
+      "losses": 1,
+      "candidate_max_ms": 6600,
+      "opponent_max_ms": 6571,
+      "all_games_valid_and_on_time": true
+    }
+  ],
+  "decision": "retain current single Rapfi default"
+}

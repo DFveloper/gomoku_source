@@ -1,0 +1,9 @@
+Test project /mnt/openwebui/gomoku/build/linux-4t
+    Start  8: gomoku_dual_rapfi
+1/2 Test  #8: gomoku_dual_rapfi ................   Passed    0.37 sec
+    Start 14: gomoku_star_acceptance_runner
+2/2 Test #14: gomoku_star_acceptance_runner ....   Passed   10.66 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  11.03 sec

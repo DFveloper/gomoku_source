@@ -9,7 +9,8 @@ import unittest
 
 
 class AcceptanceTests(unittest.TestCase):
-    def run_gate(self, mode, resume=None):
+    def run_gate(self, mode, resume=None, opponents=None, candidate_color="both"):
+        expected=(18 if candidate_color == "both" else 9)*len(opponents or ["rapfi","alpha"])
         with tempfile.TemporaryDirectory() as directory:
             temporary = Path(directory)
             binary = temporary / "benchmark"
@@ -29,6 +30,7 @@ if mode == 'crash' and opponent == 5 and case == 17:
 winner, plies = 0, 225
 if mode == 'short_draw': plies = 30
 if mode == 'loss' and opponent == 4 and case == 1: winner, plies = 1, 35
+if mode == 'loss_black' and opponent == 4 and case == 8: winner, plies = 2, 36
 if mode == 'loss_fast':
     if opponent == 4 and case == 3: winner, plies = 1, 35
     else: time.sleep(0.05)
@@ -36,7 +38,7 @@ point = case // 2
 row, col = 3 + 4 * (point // 3), 3 + 4 * (point % 3)
 if mode == 'wrong_start': row = 0
 tag = 'replay_case' if mode in ('replay_only', 'teacher_only') else 'star_case'
-print(f'{tag}={case} opponent={opponent} start={row},{col} lumen={"black" if case % 2 == 0 else "white"} winner={winner} plies={plies} lumen_avg_ms=1 lumen_max_ms=1 opponent_avg_ms=1 opponent_max_ms=1 status=PASS error=none')
+print(f'{tag}={case} opponent={opponent} start={row},{col} lumen={"black" if case % 2 == 0 else "white"} winner={winner} plies={plies} lumen_avg_ms=1 lumen_max_ms=1 opponent_avg_ms=1 opponent_max_ms={10001 if mode == 'overrun' else 1} status=PASS error=none')
 if mode == 'teacher_only': print('diagnostic=teacher-alpha')
 """)
             binary.chmod(0o755)
@@ -55,16 +57,19 @@ if mode == 'teacher_only': print('diagnostic=teacher-alpha')
                 book_source.write_text("initial book")
                 environment["GOMOKU_EXPERIENCE_BOOK"] = str(book_source)
             primary_config = temporary / "alternate-expert/config.toml"
-            if resume == "changed_primary_file":
+            if resume in ("changed_primary_file", "changed_proposal_file"):
                 primary_config.parent.mkdir()
                 primary_config.write_text("original expert configuration")
                 primary = primary_config.parent / "pbrain-rapfi"
                 primary.write_text("original expert binary")
-                environment["GOMOKU_PRIMARY_PROGRAM"] = str(primary)
+                environment["GOMOKU_PROPOSAL_PROGRAM" if resume == "changed_proposal_file" else "GOMOKU_PRIMARY_PROGRAM"] = str(primary)
             runner = str(Path(__file__).with_name("validate_star_points.py"))
             command = [sys.executable, runner,
                  "--binary", str(binary), "--runtime", str(runtime),
                  "--output", str(output)]
+            if opponents:
+                command += ["--opponents",*opponents]
+            command += ["--candidate-color", candidate_color]
             if mode == "loss_fast":
                 command += ["--jobs", "3", "--order", "hard-first", "--fail-fast"]
             process = subprocess.run(command, env=environment, capture_output=True, text=True)
@@ -74,8 +79,13 @@ if mode == 'teacher_only': print('diagnostic=teacher-alpha')
                 self.assertFalse(summary["complete"])
                 self.assertTrue(summary["aborted_after_failure"])
             else:
-                self.assertEqual(len(summary["games"]), 36)
+                self.assertEqual(len(summary["games"]), expected)
                 self.assertTrue(summary["complete"])
+            if candidate_color != "both":
+                self.assertTrue(all(g["player"] == (1 if candidate_color == "black" else 2) for g in summary["games"]))
+                report = (output / "LIVE_REPORT.md").read_text()
+                self.assertIn(f"{candidate_color.title()} only", report)
+                self.assertNotIn("candidate " + ("White" if candidate_color == "black" else "Black"), report)
             if resume is not None:
                 if resume == "missing_game":
                     summary["games"].pop()
@@ -86,7 +96,7 @@ if mode == 'teacher_only': print('diagnostic=teacher-alpha')
                         changed.write("\n# altered snapshot\n")
                 elif resume == "changed_runtime_file":
                     (runtime / "rapfi/config.toml").write_text("different configuration")
-                elif resume == "changed_primary_file":
+                elif resume in ("changed_primary_file", "changed_proposal_file"):
                     primary_config.write_text("different expert configuration")
                 elif resume == "changed_algorithm":
                     environment["GOMOKU_NONLOSS_OBJECTIVE"] = "1"
@@ -112,6 +122,7 @@ if mode == 'teacher_only': print('diagnostic=teacher-alpha')
                     (output / "summary.json").write_text(json.dumps(summary))
                 command = [sys.executable, runner, "--output", str(output),
                            "--runtime", str(runtime), "--resume", "--jobs", "4"]
+                command += ["--candidate-color", "white" if resume == "changed_color" else candidate_color]
                 if resume == "changed_threads":
                     command += ["--threads", "2"]
                 if resume == "changed_runtime":
@@ -119,8 +130,29 @@ if mode == 'teacher_only': print('diagnostic=teacher-alpha')
                 process = subprocess.run(command, env=environment, capture_output=True, text=True)
                 summary = json.loads((output / "summary.json").read_text())
                 self.assertEqual(len(counter.read_text().splitlines()),
-                                 37 if resume in ("missing_game", "changed_source_book") else 36)
+                                 expected+1 if resume in ("missing_game", "changed_source_book") else expected)
             return process.returncode, summary["passed"]
+
+    def test_all_three_opponents_require_54_complete_games(self):
+        self.assertEqual(self.run_gate("draw",opponents=["rapfi","alpha","niren"])[0],0)
+
+    def test_black_only_requires_27_complete_games_for_three_opponents(self):
+        self.assertEqual(self.run_gate("draw", opponents=["rapfi","alpha","niren"], candidate_color="black"), (0, True))
+
+    def test_black_only_excludes_white_losses(self):
+        self.assertEqual(self.run_gate("loss", candidate_color="black"), (0, True))
+
+    def test_black_loss_rejects_black_only_gate(self):
+        self.assertEqual(self.run_gate("loss_black", candidate_color="black"), (1, False))
+
+    def test_resume_rejects_changed_color_scope(self):
+        self.assertEqual(self.run_gate("draw", resume="changed_color", candidate_color="black")[0], 2)
+
+    def test_resume_rejects_changed_proposal_engine_config(self):
+        self.assertEqual(self.run_gate("draw", resume="changed_proposal_file")[0], 2)
+
+    def test_time_overrun_cannot_pass_as_a_draw(self):
+        self.assertEqual(self.run_gate("overrun")[0],1)
 
     def test_full_board_draws_pass(self):
         self.assertEqual(self.run_gate("draw"), (0, True))

@@ -16,6 +16,7 @@
 
 #include "gomoku_core.h"
 #include "engine_strength.h"
+#include "engine_sangin.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -77,7 +78,8 @@ pair<int, int> ai_pending_move = {-1, -1};
 int ai_pending_job = 0;
 int ai_pending_ply = 0;
 atomic<int> ai_job_seq{0};
-atomic<bool> ai_cancel{false};
+shared_ptr<atomic<bool>> ai_cancel=make_shared<atomic<bool>>(false);
+thread ai_worker;
 mutex ai_mutex;
 filesystem::path engine_runtime_root;
 
@@ -405,7 +407,10 @@ void start_ai_turn() {
     gomoku::Move last_ai_move = last_logged_move_for(2);
     int engine = engine_sel;
     int level = level_sel;
-    ai_cancel.store(false);
+    ai_cancel->store(true);
+    if(ai_worker.joinable())ai_worker.join();
+    ai_cancel=make_shared<atomic<bool>>(false);
+    auto cancel=ai_cancel;
     int job = ++ai_job_seq;
     {
         lock_guard<mutex> lock(ai_mutex);
@@ -416,24 +421,30 @@ void start_ai_turn() {
         ai_pending_ply = local_ply;
     }
 
-    thread([snapshot, local_sz, local_ply, job, opponent_style, last_ai_move, engine, level, history]() {
+    ai_worker=thread([snapshot, local_sz, local_ply, job, opponent_style, last_ai_move, engine, level, history,cancel]() {
         auto restore_board = [snapshot](int (&local_board)[kMaxBoard][kMaxBoard]) {
             for (int r = 0; r < kMaxBoard; r++) {
                 for (int c = 0; c < kMaxBoard; c++) local_board[r][c] = snapshot[r * kMaxBoard + c];
             }
         };
         gomoku::Move m{-1, -1};
-        if ((sangin_mode && sangin_candidate) || engine == static_cast<int>(gomoku::EngineVersion::CurrentV3)) {
+        if(sangin_mode&&!sangin_candidate) {
+            string error;int local_board[kMaxBoard][kMaxBoard];restore_board(local_board);
+            const auto report=gomoku::choose_sangin_move(local_board,local_sz,history,2,4,
+                engine_runtime_root,error,cancel.get());
+            m=report.move;sangin_external_reply.store(report.experts_answered>0);
+            if(!error.empty())fprintf(stderr,"[sangin] %s\n",error.c_str());
+        } else if ((sangin_mode && sangin_candidate) || engine == static_cast<int>(gomoku::EngineVersion::CurrentV3)) {
             string error;
             int local_board[kMaxBoard][kMaxBoard];
             restore_board(local_board);
             gomoku::EnsembleStats report;
             m = gomoku::choose_strong_move(
-                local_board, local_sz, history, 2, level, 0,
-                engine_runtime_root, error, &ai_cancel, gomoku::EngineVersion::CurrentV3, &report);
+                local_board, local_sz, history, 2, level, sangin_mode?4:0,
+                engine_runtime_root, error, cancel.get(), gomoku::EngineVersion::CurrentV3, &report);
             if (sangin_mode) sangin_external_reply.store(report.experts_answered > 0);
             fprintf(stdout, "[strong] experts=%d/%d source=%s depth=%d ms=%d\n", report.experts_answered, report.experts_launched, gomoku::ensemble_source_name(report.source), report.local_depth, report.total_ms);
-            if (m.r < 0 && ai_cancel.load()) return;
+            if (m.r < 0 && cancel->load()) return;
         } else if (engine >= static_cast<int>(gomoku::EngineVersion::CarbonClassic)) {
             string error;
             gomoku::ExternalEngineRequest request;
@@ -441,13 +452,12 @@ void start_ai_turn() {
             request.moves = history;
             request.player = 2;
             request.level = level;
-            if (sangin_mode) request.turn_time_ms = 5000;
             request.board_size = local_sz;
             request.program = gomoku::external_runtime_path(engine_runtime_root, request.version);
-            request.cancel = &ai_cancel;
+            request.cancel = cancel.get();
             m = gomoku::run_external_engine(request, error);
             if (sangin_mode) sangin_external_reply.store(m.r >= 0 && m.c >= 0);
-            if (m.r < 0 && ai_cancel.load()) return;  // Game reset while thinking.
+            if (m.r < 0 && cancel->load()) return;  // Game reset while thinking.
             if (m.r < 0 || m.c < 0) {
                 // Never strand the human: fall back to the built-in engine.
                 fprintf(stderr, "[gui] external engine failed (%s), falling back\n", error.c_str());
@@ -455,21 +465,21 @@ void start_ai_turn() {
                 restore_board(local_board);
                 m = gomoku::choose_ai_move(local_board, local_sz, 2,
                                            max(2, min(level, kAiDepth)),
-                                           &opponent_style, 0, last_ai_move);
+                                           &opponent_style, 4, last_ai_move,cancel.get());
             }
         } else {
             int local_board[kMaxBoard][kMaxBoard];
             restore_board(local_board);
             m = gomoku::choose_versioned_move(local_board, local_sz, 2, level,
                                               static_cast<gomoku::EngineVersion>(engine),
-                                              &opponent_style, 0, last_ai_move);
+                                              &opponent_style, 0, last_ai_move,cancel.get());
         }
         lock_guard<mutex> lock(ai_mutex);
         ai_pending_move = {m.r, m.c};
         ai_pending_job = job;
         ai_pending_ply = local_ply;
         ai_move_ready = true;
-    }).detach();
+    });
 }
 
 void apply_pending_ai_move() {
@@ -597,7 +607,7 @@ bool load_replay(const char* filename) {
     FILE* fp = fopen(filename, "r");
     if (!fp) return false;
     ++ai_job_seq;
-    ai_cancel.store(true);
+    ai_cancel->store(true);
     ai_thinking = false;
     ai_move_ready = false;
     char magic[32] = {}, name[64] = {};
@@ -687,7 +697,7 @@ bool hit(Rect r, int x, int y) {
 void new_game() {
     if (sangin_mode) sangin_rules_visible = true;
     ++ai_job_seq;
-    ai_cancel.store(true);
+    ai_cancel->store(true);
     ai_thinking = false;
     ai_move_ready = false;
     memset(brd, 0, sizeof(brd));
@@ -705,7 +715,7 @@ void new_game() {
 void undo_turn() {
     if (log_v.empty() || game_over) return;
     ++ai_job_seq;
-    ai_cancel.store(true);
+    ai_cancel->store(true);
     ai_thinking = false;
     ai_move_ready = false;
     int count = min<int>(2, log_v.size());
@@ -1214,6 +1224,9 @@ LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         }
         case WM_DESTROY:
+            ai_cancel->store(true);
+            if(ai_worker.joinable())ai_worker.join();
+            gomoku::sangin_engine().reset();
             PostQuitMessage(0);
             return 0;
     }
@@ -1227,6 +1240,7 @@ int main(int argc, char** argv) {
     Gdiplus::GdiplusStartup(&gdiplus_token, &gdiplus_input, nullptr);
 #endif
     parse_args(argc, argv);
+    if(sangin_mode&&!sangin_candidate)gomoku::prepare_sangin_gpu();
     locate_engine_runtime_root();
     new_game();
     HINSTANCE inst = GetModuleHandle(nullptr);
@@ -1537,6 +1551,7 @@ void enable_touch_events() {
 int main(int argc, char** argv) {
 
     parse_args(argc, argv);
+    if(sangin_mode&&!sangin_candidate)gomoku::prepare_sangin_gpu();
     locate_engine_runtime_root();
     new_game();
     dpy = XOpenDisplay(nullptr);
@@ -1608,6 +1623,9 @@ int main(int argc, char** argv) {
     }
     XFreeGC(dpy, gc);
     XDestroyWindow(dpy, win);
+    ai_cancel->store(true);
+    if(ai_worker.joinable())ai_worker.join();
+    gomoku::sangin_engine().reset();
     XCloseDisplay(dpy);
     return 0;
 }

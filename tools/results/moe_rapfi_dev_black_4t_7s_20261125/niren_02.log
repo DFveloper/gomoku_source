@@ -1,0 +1,32 @@
+ply=2 player=2 engine=6 move=2,8 elapsed_ms=2839 error=none
+adaptive plies=2 initial=5,8 eval=278 final=5,8 eval=278 depth=17 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=3 player=1 engine=2 move=5,8 elapsed_ms=5999 error=none
+ply=4 player=2 engine=6 move=3,9 elapsed_ms=1659 error=none
+adaptive plies=4 initial=6,8 eval=397 final=6,8 eval=397 depth=21 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=5 player=1 engine=2 move=6,8 elapsed_ms=6023 error=none
+ply=6 player=2 engine=6 move=4,10 elapsed_ms=1660 error=none
+adaptive plies=6 initial=5,11 eval=451 final=5,11 eval=451 depth=25 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=7 player=1 engine=2 move=5,11 elapsed_ms=5997 error=none
+ply=8 player=2 engine=6 move=1,7 elapsed_ms=6348 error=none
+ply=9 player=1 engine=2 move=0,6 elapsed_ms=0 error=none
+ply=10 player=2 engine=6 move=5,9 elapsed_ms=3573 error=none
+adaptive plies=10 initial=8,8 eval=29981 final=8,8 eval=29981 depth=31 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=11 player=1 engine=2 move=8,8 elapsed_ms=6120 error=none
+ply=12 player=2 engine=6 move=4,8 elapsed_ms=6259 error=none
+adaptive plies=12 initial=6,10 eval=29983 final=6,10 eval=29983 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=13 player=1 engine=2 move=6,10 elapsed_ms=1710 error=none
+ply=14 player=2 engine=6 move=7,9 elapsed_ms=2203 error=none
+adaptive plies=14 initial=6,9 eval=29991 final=6,9 eval=29991 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=15 player=1 engine=2 move=6,9 elapsed_ms=1478 error=none
+ply=16 player=2 engine=6 move=6,11 elapsed_ms=100 error=none
+ply=17 player=1 engine=2 move=9,8 elapsed_ms=85 error=none
+ply=18 player=2 engine=6 move=7,8 elapsed_ms=47 error=none
+ply=19 player=1 engine=2 move=4,7 elapsed_ms=112 error=none
+ply=20 player=2 engine=6 move=7,10 elapsed_ms=49 error=none
+ply=21 player=1 engine=2 move=6,7 elapsed_ms=0 error=none
+ply=22 player=2 engine=6 move=6,6 elapsed_ms=47 error=none
+ply=23 player=1 engine=2 move=5,7 elapsed_ms=0 error=none
+ply=24 player=2 engine=6 move=2,7 elapsed_ms=48 error=none
+ply=25 player=1 engine=2 move=7,7 elapsed_ms=0 error=none
+star_case=2 opponent=6 start=3,7 lumen=black winner=1 plies=25 lumen_avg_ms=2293 lumen_max_ms=6120 opponent_avg_ms=2069 opponent_max_ms=6348 termination=normal status=PASS error=none
+moves=3,7 2,8 5,8 3,9 6,8 4,10 5,11 1,7 0,6 5,9 8,8 4,8 6,10 7,9 6,9 6,11 9,8 7,8 4,7 7,10 6,7 6,6 5,7 2,7 7,7

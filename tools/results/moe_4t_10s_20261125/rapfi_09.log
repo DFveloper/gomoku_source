@@ -1,0 +1,5 @@
+adaptive plies=1 initial=6,6 eval=-372 final=6,6 eval=-372 depth=16 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=2 player=2 engine=2 move=6,6 elapsed_ms=8982 error=none
+ply=3 player=1 engine=4 move=-1,-1 elapsed_ms=9934 error=did not answer in time
+star_case=9 opponent=4 start=7,7 lumen=white winner=2 plies=2 lumen_avg_ms=8982 lumen_max_ms=8982 opponent_avg_ms=9934 opponent_max_ms=9934 termination=normal status=FAIL error=did not answer in time
+moves=7,7 6,6

@@ -1,0 +1,75 @@
+2026-11-25 14:27:35+0900: Running with following config:
+VCNRule = NOVC
+allowResignation = false
+basicRule = RENJU
+firstPassWin = false
+homeDataDir = /mnt/openwebui/gomoku/.run/katagomo-p620-cache
+lagBuffer = 0.1
+logAllGTPCommunication = false
+logSearchInfo = false
+logToStderr = true
+maxMoves = 0
+maxTime = 3.0
+nnMaxBatchSize = 1
+numSearchThreads = 1
+openclGpuToUse = 2
+openclUseFP16 = false
+openclUseFP16Compute = false
+openclUseFP16Storage = false
+openclUseFP16TensorCores = false
+ponderingEnabled = false
+resignConsecTurns = 3
+resignThreshold = -1.0
+startupPrintMessageToStderr = true
+
+2026-11-25 14:27:35+0900: GTP Engine starting...
+2026-11-25 14:27:35+0900: KataGo v1.12.4
+2026-11-25 14:27:35+0900: Using basicruleRENJUvcnruleNOVCfirstpasswin0maxmoves0 rules initially, unless GTP/GUI overrides this
+2026-11-25 14:27:35+0900: Using 1 CPU thread(s) for search
+2026-11-25 14:27:35+0900: nnRandSeed0 = 10247791272948195677
+2026-11-25 14:27:35+0900: After dedups: nnModelFile0 = /mnt/openwebui/gomoku/.run/katagomo-models/zhizi_renju28b_s1600.bin.gz useFP16 false useNHWC auto
+2026-11-25 14:27:35+0900: Initializing neural net buffer to be size 15 * 15 exactly
+2026-11-25 14:27:39+0900: Found OpenCL Platform 0: NVIDIA CUDA (NVIDIA Corporation) (OpenCL 3.0 CUDA 13.0.100)
+2026-11-25 14:27:39+0900: Found 3 device(s) on platform 0 with type CPU or GPU or Accelerator
+2026-11-25 14:27:39+0900: Found OpenCL Platform 1: AMD Accelerated Parallel Processing (Advanced Micro Devices, Inc.) (OpenCL 2.1 AMD-APP (3581.0))
+2026-11-25 14:27:39+0900: Found 0 device(s) on platform 1 with type CPU or GPU or Accelerator, skipping
+2026-11-25 14:27:39+0900: Found OpenCL Device 0: Tesla V100-SXM2-16GB (NVIDIA Corporation) (score 11000300)
+2026-11-25 14:27:39+0900: Found OpenCL Device 1: Tesla V100-SXM2-16GB (NVIDIA Corporation) (score 11000300)
+2026-11-25 14:27:39+0900: Found OpenCL Device 2: Quadro P620 (NVIDIA Corporation) (score 11000300)
+2026-11-25 14:27:39+0900: Creating context for OpenCL Platform: NVIDIA CUDA (NVIDIA Corporation) (OpenCL 3.0 CUDA 13.0.100)
+2026-11-25 14:27:39+0900: Using OpenCL Device 2: Quadro P620 (NVIDIA Corporation) OpenCL 3.0 CUDA (Extensions: cl_khr_global_int32_base_atomics cl_khr_global_int32_extended_atomics cl_khr_local_int32_base_atomics cl_khr_local_int32_extended_atomics cl_khr_fp64 cl_khr_3d_image_writes cl_khr_byte_addressable_store cl_khr_icd cl_khr_gl_sharing cl_nv_compiler_options cl_nv_device_attribute_query cl_nv_pragma_unroll cl_nv_copy_opts cl_khr_gl_event cl_nv_create_buffer cl_khr_int64_base_atomics cl_khr_int64_extended_atomics cl_nv_kernel_attribute cl_khr_device_uuid cl_khr_pci_bus_info cl_khr_external_semaphore cl_khr_external_memory cl_khr_external_semaphore_opaque_fd cl_khr_external_memory_opaque_fd cl_khr_semaphore)
+2026-11-25 14:27:39+0900: Loaded tuning parameters from: /mnt/openwebui/gomoku/.run/katagomo-p620-cache/opencltuning/tune11_gpuQuadroP620_x15_y15_c512_mv102.txt
+2026-11-25 14:27:39+0900: OpenCL backend thread 0: Device 2 Model version 102
+2026-11-25 14:27:39+0900: OpenCL backend thread 0: Device 2 Model name: zhizigo_renju28b-b28c512nbt-s1617930240-d2051476833
+2026-11-25 14:27:43+0900: OpenCL backend thread 0: Device 2 FP16Storage false FP16Compute false FP16TensorCores false FP16TensorCoresFor1x1 false
+2026-11-25 14:27:43+0900: Loaded neural net with nnXLen 15 nnYLen 15
+2026-11-25 14:27:43+0900: Initializing board with boardXSize 15 boardYSize 15
+2026-11-25 14:27:43+0900: --------------
+2026-11-25 14:27:43+0900: WARNING: Config had unused keys! You may have a typo, an option you specified is being unused from /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+2026-11-25 14:27:43+0900: WARNING: Unused key 'openclUseFP16Compute' in /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+2026-11-25 14:27:43+0900: WARNING: Unused key 'openclUseFP16Storage' in /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+2026-11-25 14:27:43+0900: WARNING: Unused key 'openclUseFP16TensorCores' in /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+2026-11-25 14:27:43+0900: --------------
+--------------
+WARNING: Config had unused keys! You may havesangin source=expert-delegated workers=4 experts=2/2 depth=14 ms=6351 move=6,6 error=
+sangin source=expert-delegated workers=4 experts=2/2 depth=17 ms=6505 move=7,8 error=
+ a typo, an option you specified is being unused from /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+WARNING: Unused key 'openclUseFP16Compute' in /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+WARNING: Unused key 'openclUseFP16Storage' in /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+WARNING: Unused key 'openclUseFP16TensorCores' in /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+--------------
+2026-11-25 14:27:43+0900: Loaded config /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+2026-11-25 14:27:43+0900: Loaded model /mnt/openwebui/gomoku/.run/katagomo-models/zhizi_renju28b_s1600.bin.gz
+2026-11-25 14:27:43+0900: Model name: zhizigo_renju28b-b28c512nbt-s1617930240-d2051476833
+2026-11-25 14:27:43+0900: GTP ready, beginning main protocol loop
+MESSAGE QQ:2658628026
+MESSAGE Source code: (https://github.com/hzyhhzy/KataGomo/tree/Gom2026)
+MESSAGE Board Size: 15
+MESSAGE Loaded config /mnt/openwebui/gomoku/.run/sangin-p620.cfg
+MESSAGE Loaded model /mnt/openwebui/gomoku/.run/katagomo-models/zhizi_renju28b_s1600.bin.gz
+MESSAGE Model name: zhizigo_renju28b-b28c512nbt-s1617930240-d2051476833
+MESSAGE GTP ready, beginning main protocol loop
+OK
+name="KataGomo", version="20250417", author="HZY", country="China", email="2658628026@qq.com", others="Modified from Lightvector's Katago. Source code: https://github.com/hzyhhzy/KataGomo/tree/Gom2024 
+Sangin first move=6,6 depth=14 ms=6351 experts=2 error=
+Sangin continuation=7,8 depth=17 ms=6505 experts=2 error=

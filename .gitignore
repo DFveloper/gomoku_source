@@ -9,3 +9,9 @@ third_party/runtime/*/*.native-*
 __pycache__/
 tools/results/**/benchmark.snapshot
 tools/results/**/experience.snapshot
+
+# Isolated Linux build alongside an existing Windows build cache.
+build/linux-4t/
+/sangin-losses.tsv
+/sangin-verified.tsv
+/build/shared/

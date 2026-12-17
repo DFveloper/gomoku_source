@@ -1,0 +1,26 @@
+{
+  "route": "Sangin CPU default",
+  "turn_ms": 7000,
+  "threads": 4,
+  "cases": [
+    [
+      4,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      6,
+      9
+    ]
+  ],
+  "sha256": {
+    "/mnt/openwebui/gomoku/tools/results/sangin_4t_7s_20261125/benchmark.snapshot": "7f600472c8d2efec58d3f3fa7a029c5b5c369a52994b0cd66397360cf04a70f3",
+    "engine_sangin.h": "2a1d129e9c307687c1dbc48024160400fea4f955170ea841feb704c2ba6727b7",
+    "engine_session.h": "8d5b82d5de2eef7d7fa81f684580f29233a75318b10d6df73b71827c7fabad99",
+    "engine_adapter.h": "0d6eee607429ea37c1f3941ffb064c789cda47eab778162f76ac40feb33c8a88",
+    "engine_benchmark.cpp": "098a4419be5b30a61d479a6c1b0c9eecfb1d18b69c344b7028143fcad2c6c5ea"
+  }
+}

@@ -1,0 +1,2 @@
+adaptive plies=70 initial=6,5 eval=-269 final=6,5 eval=-269 depth=17 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+probe_case=4 prefix=70 player=1 move=6,5 depth=17 elapsed_ms=6472 source=expert-delegated legal=1 error=none

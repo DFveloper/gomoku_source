@@ -1,0 +1,34 @@
+{
+  "threads": 4,
+  "turn_ms": 10000,
+  "cases": [
+    [
+      4,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      6,
+      9
+    ]
+  ],
+  "sha256": {
+    "tools/results/moe_4t_10s_20261125/benchmark.snapshot": "90a01abd348e047532d21f7c1df305eda8c0058044ffff8a6affecd95c8c6406",
+    "engine_strength.h": "e15d0b2330afd83815c09758358bd00313b1207acac90af475d4a883dcf0684f",
+    "engine_adaptive.h": "3514e40e08def45036f3e892040b3dd20c4ae004cab8d766de51177b12cd2f05",
+    "engine_session.h": "f2e8abefa9d1f9ca41f86368838ee9b7ad084dbe7a7fdd1c93c4324614d1bae9",
+    "engine_adapter.h": "26b8950ec3a31c84562109cbd6209f2493af7d5de95370a4f3873335f04b2038",
+    "engine_ensemble.h": "c7e850462a5b21924520eb894ba30990900b1552c0bce3c80272680e39f60303",
+    "engine_benchmark.cpp": "c0eb90a0bc13abcc4d26841d1e4b51b6e0fb2cb85c758d76b21d1c19a078f5a9",
+    "third_party/runtime/rapfi/config.windows.toml": "80347e8abeade6281211bb08b7e56c798d1e562116b1b024db39159ca44d17f2",
+    "third_party/runtime/rapfi/config.toml": "d19a1514845feb149c7a146a68605ddfcd00ee674f1296850c578b1923de04c7",
+    "third_party/runtime/alphagomoku/config.json": "e627f9aa3c5bf16979c56b163640342bb86e806926ed30fa21ae82f2147e734b",
+    "third_party/runtime/alphagomoku/swap2_openings.json": "21bf655618af32a25c19917151f46d79aa532264b4895948da3e657e25da566b",
+    "third_party/runtime/rapfi/pbrain-rapfi": "fff31bf2d2b1189769e97eecdf55f9b5dd0883dbfbb7273c7189ee93f18c6c7d",
+    "third_party/runtime/alphagomoku/pbrain-agomoku": "8ab8d6a5e39a7dd0fc25a88d885242355482c6b3028089260095938136f85c6d",
+    "third_party/runtime/xl/pbrain-xl": "2dedac3f37a9ee8c153befdb996553ea9b2330f7badf44c81234719a4919b704"
+  }
+}

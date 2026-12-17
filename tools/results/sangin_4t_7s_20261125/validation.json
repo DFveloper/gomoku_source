@@ -1,0 +1,69 @@
+{
+  "ctest_passed": 16,
+  "target": "m3-8100Y / UHD 615 / Windows 10 or 11",
+  "target_measured": false,
+  "server_gpu": "Quadro P620 / OpenCL device 2",
+  "server_turn_ms": 7000,
+  "device_default_turn_ms": 10000,
+  "gpu_default_enabled": false,
+  "undefeated": false,
+  "cpu_pilot_note": "These earlier game snapshots reserved 350ms beyond the outer cleanup reserve. The final CPU probe spends that time on primary search. Do not aggregate builds.",
+  "games": [
+    {
+      "profile": "CPU pilot",
+      "log": "rapfi_09.log",
+      "opponent": "Rapfi",
+      "winner": 1,
+      "plies": 33,
+      "candidate_max_ms": 5975,
+      "opponent_max_ms": 6389,
+      "status": "FAIL"
+    },
+    {
+      "profile": "CPU pilot",
+      "log": "alpha_09.log",
+      "opponent": "Alpha",
+      "winner": 1,
+      "plies": 45,
+      "candidate_max_ms": 6040,
+      "opponent_max_ms": 6554,
+      "status": "FAIL"
+    },
+    {
+      "profile": "CPU pilot",
+      "log": "niren_09.log",
+      "opponent": "Niren",
+      "winner": 2,
+      "plies": 74,
+      "candidate_max_ms": 5976,
+      "opponent_max_ms": 6521,
+      "status": "PASS"
+    },
+    {
+      "profile": "P620 mixed",
+      "log": "p620/rapfi_09.log",
+      "opponent": "Rapfi",
+      "winner": 1,
+      "plies": 29,
+      "candidate_max_ms": 6557,
+      "opponent_max_ms": 6387,
+      "status": "FAIL"
+    }
+  ],
+  "sha256": {
+    "engine_sangin.h": "2090f863ec42fb12bb31ecf81f5594b7911fa25b1767f5b22dfbb1f472430692",
+    "engine_session.h": "dc98f4bd45d89da1c98cf45492c15f30214cfb4209cd4afb0110e8d462590d74",
+    "engine_adapter.h": "3f0fd4ae613805794fe40a18e5aeede69530b1768fc735e81c2d60392d2b5aa8",
+    "AI_Gomoku_GUI.cpp": "c544d96f5ecc82567221e5579f8cb9120e149e8d0749fd3f4d946dfcf329359d",
+    "AI_Gomoku_WebUI.cpp": "681ef43ef0f24d341e3533a0eff220aa91ef6711ab55af383ea30cd2cff6918a",
+    "engine_benchmark.cpp": "373b59aad52e614d0f316163fecb8b3fa2f9a42d9335aae790e8c82ace66a2b2",
+    "tools/sangin_suite.cpp": "ca2e49753a8bc75d588a0c44d9003189fe6578e7516819bcf6fb5cfe4452c5b9",
+    "tools/sangin_probe.cpp": "f6e28ca02175aa185d60ca0dd890ca362b9f2637d135675a2dba275410165bb5",
+    "scripts/build_sangin_gpu.ps1": "645859829d7600f0e6bc4a8d3945faf3badc6df0141c8c43fb35c9a4d908128f",
+    "scripts/configure_sangin_gpu.ps1": "742db939e023bddccdf066701d55cac6ced840ddcd9d558d8d565f35b455d193",
+    "deploy/sangin-gpu/katagomo-opencl.cfg": "8be36ebe2cac6872ad56c301b564cf9f2a74c27ce65d77d93972f53f0a6ce9f8",
+    "deploy/sangin-gpu/katagomo-no-pass.patch": "60ba08537000b467cc5b64ebd044a19fcc67aa10d709536be2fe0576b1ba1a13"
+  },
+  "katagomo_source": "9a0e65c4fc1cf999b3f61cd1f5606cd8d41ecba6 plus recorded no-pass patch",
+  "model_sha256": "5aa1381aa37ba1b724469c5c8df3b59177079f5c57b355856e144b8146581f6f"
+}

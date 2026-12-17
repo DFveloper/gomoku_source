@@ -220,7 +220,8 @@ inline int external_threads(EngineVersion version) {
 }
 
 inline bool loses_to_vcf(int board[kMaxBoard][kMaxBoard], int sz, int player, Move move,
-                         int node_budget) {
+                         int node_budget,
+                         std::chrono::steady_clock::time_point stop=std::chrono::steady_clock::time_point::max()) {
     if (!is_legal_move(board, sz, player, move)) return false;
     int local[kMaxBoard][kMaxBoard];
     std::memcpy(local, board, sizeof(local));
@@ -228,16 +229,17 @@ inline bool loses_to_vcf(int board[kMaxBoard][kMaxBoard], int sz, int player, Mo
     int budget = node_budget;
     // If the opponent can force a continuous-four win after this move, the move
     // is losing regardless of how good the position looks to an evaluation.
-    const auto deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(350);
+    const auto deadline=std::min(stop,std::chrono::steady_clock::now()+std::chrono::milliseconds(350));
     return forced_four_search(local, sz, 3 - player, 16, budget,nullptr,&deadline);
 }
 
-inline bool loses_to_vct(int board[kMaxBoard][kMaxBoard],int size,int player,Move move,int ms=300) {
+inline bool loses_to_vct(int board[kMaxBoard][kMaxBoard],int size,int player,Move move,int ms=300,
+        std::chrono::steady_clock::time_point stop=std::chrono::steady_clock::time_point::max()) {
     if(!is_legal_move(board,size,player,move))return false;
     int after[kMaxBoard][kMaxBoard];std::memcpy(after,board,sizeof(after));
     after[move.r][move.c]=player;
     return opponent_has_unavoidable_vcf_setup(after,size,3-player,
-        std::chrono::steady_clock::now()+std::chrono::milliseconds(ms),16,1000,nullptr,10,2);
+        std::min(stop,std::chrono::steady_clock::now()+std::chrono::milliseconds(ms)),16,1000,nullptr,10,2);
 }
 
 }  // namespace detail

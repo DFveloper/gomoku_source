@@ -23,12 +23,14 @@ const SANGIN_ENGINE = 4;
 document.cookie = `${sanginMode?'sangin':'gomoku'}_storage=browser-only; Path=${appBasePath || '/'}; Max-Age=31536000; SameSite=Lax; Secure`;
 
 let model;
+let lastLiveMove=0;
 let state;
 let capabilities = {engines: [], maxLevel: 5};
 let aiThinking = false;
 let forbidden = null;
 let toastTimer = 0;
 let operationId = 0;
+let pendingClear = '';
 
 const qualityColors = {
   Brilliant:'#23a7a0', Great:'#5c9e46', Best:'#81b64c', Excellent:'#6aa94f', Good:'#96a96c',
@@ -107,10 +109,30 @@ function renderActions(){if(sanginMode){actionsEl.className=state.reviewMode?'ac
 function renderReview(){reviewEl.hidden=!state.reviewMode;if(!state.reviewMode)return;plyEl.textContent=`PLY ${state.reviewPly}/${state.moves.length}`;const move=state.reviewPly>0?state.reviews[state.reviewPly-1]:null;if(!move)reviewResultEl.innerHTML='';else{const color=qualityColors[move.label]||'#96a96c';reviewResultEl.innerHTML=`<span class="quality" style="color:${color}"><i class="badge" style="background:${color}">★</i>${move.label}</span><span class="winrate">BLACK WIN · ${Math.round(move.winrate)}%</span>`;}drawGraph();}
 function render(){state=makeView();statusEl.textContent=state.status;movesEl.textContent=sanginMode?`${state.moves.length}수`:`${state.moves.length} MOVE${state.moves.length===1?'':'S'}`;spinnerEl.hidden=!state.aiThinking;renderSetup();renderActions();renderReview();drawBoard();}
 
-async function action(name){operationId++;if(name==='new'){model=freshModel(model);if(sanginMode)showRules();}else if(name==='undo'&&!model.gameOver){model.moves.splice(Math.max(0,model.moves.length-2));model.winLine=null;model.reviews=[];model.heatmap=[];}else if(name==='heat'&&!sanginMode){model.heat=!model.heat;await refreshHeatmap();}else if(name==='size'&&!sanginMode&&!model.moves.length){model.size=model.size===15?19:model.size===19?13:15;model=freshModel(model);await loadCapabilities();}else if(name==='prev')model.reviewPly=Math.max(0,model.reviewPly-1);else if(name==='next')model.reviewPly=Math.min(model.moves.length,model.reviewPly+1);else if(name==='end')model.reviewPly=model.moves.length;aiThinking=false;commit();}
+async function action(name){
+  operationId++;
+  if(sanginMode && name==='new'){
+    const liveToken=model.liveToken||pendingClear;
+    pendingClear=liveToken;
+    fetch(appUrl('/api/live/clear'),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({liveToken,newGame:1}),keepalive:true
+    }).then(async res=>{
+      if(!res.ok)throw Error();
+      const result=await res.json();
+      if(!result.cleared){toast('다른 대국이 중계 중입니다.');return;}
+      if(pendingClear===liveToken)
+        pendingClear='';
+    }).catch(()=>toast('중계판 초기화 실패'));
+    delete model.liveToken;
+  }
+  if(name==='new'){model=freshModel(model);if(sanginMode)showRules();}else if(name==='undo'&&!model.gameOver){model.moves.splice(Math.max(0,model.moves.length-2));model.winLine=null;model.reviews=[];model.heatmap=[];}else if(name==='heat'&&!sanginMode){model.heat=!model.heat;await refreshHeatmap();}else if(name==='size'&&!sanginMode&&!model.moves.length){model.size=model.size===15?19:model.size===19?13:15;model=freshModel(model);await loadCapabilities();}else if(name==='prev')model.reviewPly=Math.max(0,model.reviewPly-1);else if(name==='next')model.reviewPly=Math.min(model.moves.length,model.reviewPly+1);else if(name==='end')model.reviewPly=model.moves.length;aiThinking=false;commit();}
 async function configure(){model.engine=Number(engineSelect.value);model.level=Number(levelSelect.value);commit();}
 
-boardCanvas.addEventListener('pointerup',async event=>{if(!state||aiThinking||model.reviewMode||model.gameOver)return;const{rect,margin,cell}=boardMetrics(),c=Math.round((event.clientX-rect.left-margin)/cell),r=Math.round((event.clientY-rect.top-margin)/cell),x=margin+c*cell,y=margin+r*cell;if(r<0||c<0||r>=state.size||c>=state.size||Math.hypot(event.clientX-rect.left-x,event.clientY-rect.top-y)>Math.max(18,cell/2)||state.board[r][c])return;const id=++operationId,previousMoves=model.moves.slice();model.moves.push([r,c]);aiThinking=true;render();try{const result=await api('/api/public/move',{size:model.size,moves:previousMoves,engine:model.engine,level:model.level,r,c});if(id!==operationId)return;if(result.aiMove)model.moves.push(result.aiMove);model.gameOver=result.gameOver;model.winner=result.winner;model.winLine=result.winLine;model.reviews=result.reviews||[];model.reviewMode=result.gameOver;model.reviewPly=model.moves.length;await refreshHeatmap();}catch(error){if(id!==operationId)return;model.moves=previousMoves;if(error.message==='forbidden move'){forbidden=[r,c];toast(sanginMode?'흑 금수입니다 (장목·3-3·4-4)':'Forbidden move for black');setTimeout(()=>{forbidden=null;render();},700);}else toast(error.message);}finally{if(id===operationId){aiThinking=false;commit();}}});
+boardCanvas.addEventListener('pointerup',async event=>{if(!state||aiThinking||model.reviewMode||model.gameOver)return;const{rect,margin,cell}=boardMetrics(),c=Math.round((event.clientX-rect.left-margin)/cell),r=Math.round((event.clientY-rect.top-margin)/cell),x=margin+c*cell,y=margin+r*cell;if(r<0||c<0||r>=state.size||c>=state.size||Math.hypot(event.clientX-rect.left-x,event.clientY-rect.top-y)>Math.max(18,cell/2)||state.board[r][c])return;const id=++operationId,previousMoves=model.moves.slice();if(sanginMode && !model.liveToken)
+    model.liveToken=Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
+  if(sanginMode)lastLiveMove=Date.now();
+  model.moves.push([r,c]);aiThinking=true;render();try{const result=await api('/api/public/move',{size:model.size,moves:previousMoves,liveToken:model.liveToken,engine:model.engine,level:model.level,r,c});if(id!==operationId)return;if(result.aiMove)model.moves.push(result.aiMove);model.gameOver=result.gameOver;model.winner=result.winner;model.winLine=result.winLine;model.reviews=result.reviews||[];model.reviewMode=result.gameOver;model.reviewPly=model.moves.length;await refreshHeatmap();}catch(error){if(id!==operationId)return;model.moves=previousMoves;if(error.message==='forbidden move'){forbidden=[r,c];toast(sanginMode?'흑 금수입니다 (장목·3-3·4-4)':'Forbidden move for black');setTimeout(()=>{forbidden=null;render();},700);}else toast(error.message);}finally{if(id===operationId){aiThinking=false;commit();}}});
 
 function download(name,text,type='text/plain'){const url=URL.createObjectURL(new Blob([text],{type}));const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
 function replayText(){return`GOMOKU_REPLAY_V1 ${model.size} ${model.winner} BROWSER_ONLY\n`+model.moves.map(move=>move.join(' ')).join('\n')+'\n';}
@@ -125,3 +147,13 @@ function showRules(){const dialog=document.querySelector('#rulesDialog');if(dial
 document.querySelector('#rulesStart')?.addEventListener('click',()=>{document.querySelector('#rulesDialog').hidden=true;boardCanvas.focus();});
 
 (async()=>{model=normalizeModel(await readBrowserRecord());await loadCapabilities();await refreshHeatmap();commit();if(sanginMode)showRules();})().catch(()=>{statusEl.textContent='CONNECTION LOST';spinnerEl.hidden=true;});
+
+// Heartbeats and pagehide only control the background training pause.
+if(sanginMode)setInterval(()=>{
+  if(Date.now()-lastLiveMove<180000 && model?.liveToken && !model.gameOver && model.moves.length)
+    api('/api/live/heartbeat',{liveToken:model.liveToken}).catch(()=>{});
+},4000);
+if(sanginMode)window.addEventListener('pagehide',()=>{
+  if(!lastLiveMove || !model?.liveToken || model.gameOver)return;
+  navigator.sendBeacon(appUrl('/api/live/clear'),JSON.stringify({liveToken:model.liveToken}));
+});

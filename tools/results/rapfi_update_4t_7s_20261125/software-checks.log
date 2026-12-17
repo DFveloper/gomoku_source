@@ -1,0 +1,37 @@
+Test project /mnt/openwebui/gomoku/build/linux-4t
+      Start  1: gomoku_tactical_and_style_regression
+      Start  2: gomoku_iterative_deepening_root_soundness
+      Start 13: gomoku_star_acceptance_runner
+      Start 15: gomoku_reinforcement_audit_loop
+      Start 16: gomoku_opening_exploration
+      Start  4: gomoku_ensemble_invariants
+      Start  6: gomoku_retained_session_invariants
+      Start  7: gomoku_sangin_engine
+ 1/16 Test  #7: gomoku_sangin_engine ........................   Passed    0.20 sec
+      Start  9: gomoku_complete_threat_proofs
+ 2/16 Test  #9: gomoku_complete_threat_proofs ...............   Passed    0.14 sec
+      Start 14: gomoku_experience_training_outcomes
+ 3/16 Test #14: gomoku_experience_training_outcomes .........   Passed    0.12 sec
+      Start 11: gomoku_learned_experience
+ 4/16 Test #11: gomoku_learned_experience ...................   Passed    0.07 sec
+      Start  8: gomoku_recursive_renju_rules
+ 5/16 Test  #8: gomoku_recursive_renju_rules ................   Passed    0.01 sec
+      Start 10: gomoku_endgame_certificates
+ 6/16 Test #10: gomoku_endgame_certificates .................   Passed    0.01 sec
+      Start  3: gomoku_tactics_suite
+ 7/16 Test  #3: gomoku_tactics_suite ........................   Passed    0.00 sec
+      Start 12: gomoku_common_root_council
+ 8/16 Test #12: gomoku_common_root_council ..................   Passed    0.00 sec
+      Start  5: gomoku_strong_thread_allocation
+ 9/16 Test  #5: gomoku_strong_thread_allocation .............   Passed    0.00 sec
+10/16 Test  #6: gomoku_retained_session_invariants ..........   Passed    0.61 sec
+11/16 Test  #4: gomoku_ensemble_invariants ..................   Passed    2.00 sec
+12/16 Test #16: gomoku_opening_exploration ..................   Passed    3.07 sec
+13/16 Test #15: gomoku_reinforcement_audit_loop .............   Passed    7.09 sec
+14/16 Test #13: gomoku_star_acceptance_runner ...............   Passed    8.68 sec
+15/16 Test  #2: gomoku_iterative_deepening_root_soundness ...   Passed   14.35 sec
+16/16 Test  #1: gomoku_tactical_and_style_regression ........   Passed   16.09 sec
+
+100% tests passed, 0 tests failed out of 16
+
+Total Test time (real) =  16.09 sec

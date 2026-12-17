@@ -584,3 +584,21 @@ positive-only policy. Their results remain separate.
 The experimental [search expert council](docs/moe-council.md) adds real MCTS
 proposals and common-depth AB arbitration. Optional additional deepening is
 recorded as a separate extra-compute profile; it has not achieved the goal.
+
+### Four-thread MoE deployment (2026-11-25)
+
+The production router now retains expert search state and shares one move deadline;
+its default cap is 10000 ms (`GOMOKU_TURN_MS=7000` for the server comparison).
+The native Windows match GUI uses the same route. Fresh tests still lose to Rapfi;
+this is **not** an undefeated release. See the [analysis, results and rebuild instructions](docs/moe-4thread-deployment.md).
+
+### Sangin CPU and optional GPU profile
+
+Sangin now uses retained Rapfi with up to four workers and a 10000 ms total move
+clock. Optional local OpenCL proposals are initialized before play and verified
+by Rapfi. GPU use remains opt-in; server P620 operation is verified, while UHD 615
+performance needs target testing. See [Sangin rebuild and validation](docs/sangin-strengthening.md).
+
+The optional [dual Rapfi MoE experiment](docs/moe-dual-rapfi.md) keeps the
+original primary and uses development Rapfi only to propose alternatives.
+It shares four workers and one move clock, and has not replaced default Sangin.

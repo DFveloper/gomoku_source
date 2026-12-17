@@ -5,6 +5,7 @@
 // chronological history; it does not clear Rapfi's search table.
 #include "engine_adapter.h"
 #include <cerrno>
+#include <functional>
 #include <mutex>
 #include <sstream>
 #ifndef _WIN32
@@ -13,6 +14,7 @@
 
 namespace gomoku {
 
+using SearchObserver=std::function<void(const std::string&)>;
 struct SearchLine { Move move{-1,-1};int score=0,depth=0;bool has_score=false; };
 struct AnalyzedMove {
     Move move{-1,-1};
@@ -26,6 +28,8 @@ struct AnalyzedMove {
     SearchLine pending_line;
     bool in_pv=false;
     bool final_value=false;
+    bool deadline_fallback=false;
+    std::string initialization_log;
     // Preserve a complete AB MultiPV iteration. Per-move latest scores may
     // otherwise mix a partial deeper iteration with earlier shallow lines.
     std::vector<SearchLine> completed_candidates;
@@ -137,13 +141,16 @@ public:
     RetainedEngine(const RetainedEngine&) = delete;
     RetainedEngine& operator=(const RetainedEngine&) = delete;
     ~RetainedEngine() { close_process(); }
+    void reset() {std::lock_guard<std::mutex> lock(mutex_);close_process();}
 
-    AnalyzedMove think(const ExternalEngineRequest& request, const std::vector<Move>& allowed = {}, int multipv=1) {
+    AnalyzedMove think(const ExternalEngineRequest& request, const std::vector<Move>& allowed = {}, int multipv=1,
+                       const SearchObserver& observer={}, int stable_ms=0) {
         std::lock_guard<std::mutex> lock(mutex_);
         AnalyzedMove result;
         const auto started=std::chrono::steady_clock::now();
         auto cancelled=[&] { return request.cancel && request.cancel->load(); };
         if (cancelled()) return result;
+        if(started>=request.deadline){result.error="move deadline expired";return result;}
         std::error_code ec;
         const auto program=std::filesystem::absolute(request.program,ec);
         const bool continuation = previous_.size() <= request.moves.size() &&
@@ -152,16 +159,16 @@ public:
         if (ec || program.empty() || !std::filesystem::is_regular_file(program,ec)) {
             result.error="engine runtime binary not found"; return result;
         }
-        if (!alive() || program_!=program || board_size_!=request.board_size || !continuation ||
-            utility_player_!=request.player || prefer_nonloss_!=request.prefer_nonloss)
+        if (!alive() || program_!=program || arguments_!=request.arguments || rapfi_extensions_!=request.rapfi_extensions || board_size_!=request.board_size || (rapfi_extensions_&&!continuation) ||
+            (rapfi_extensions_&&utility_player_!=request.player) || prefer_nonloss_!=request.prefer_nonloss)
             close_process();
         if (!alive()) {
-            program_=program; board_size_=request.board_size;
+            program_=program;arguments_=request.arguments;rapfi_extensions_=request.rapfi_extensions; board_size_=request.board_size;
             utility_player_=request.player;prefer_nonloss_=request.prefer_nonloss;
             if (!open_process()) { result.error="persistent engine launch failed"; return result; }
             if (!send("START "+std::to_string(board_size_)+
-                      "\nINFO rule 4\n"+(searcher_.empty()?"":"INFO search_type "+searcher_+"\n")+
-                      "INFO show_detail 2\n")) {
+                      "\n"+(rapfi_extensions_ ? "INFO rule 4\n"+
+                      (searcher_.empty()?"":"INFO search_type "+searcher_+"\n")+"INFO show_detail 2\n" : ""))) {
                 result.error="engine initialization failed"; close_process(); return result;
             }
         }
@@ -169,31 +176,49 @@ public:
         // ABOUT is an argument-free protocol barrier; retrying it cannot leave
         // option arguments in the command stream if the callback is still busy.
         bool idle=false;
-        const auto ready_deadline=std::chrono::steady_clock::now()+std::chrono::seconds(5);
-        std::string readiness;
+        const auto ready_deadline=std::min(request.deadline,
+            std::chrono::steady_clock::now()+std::chrono::milliseconds(std::max(1,request.startup_timeout_ms)));
+        std::string readiness;bool about_sent=false,readiness_failed=false;
         while (!cancelled() && std::chrono::steady_clock::now()<ready_deadline) {
-            if (!send("ABOUT\n")) break;
+            if(!about_sent||rapfi_extensions_) {if (!send("ABOUT\n")) break;about_sent=true;}
             const auto attempt=std::chrono::steady_clock::now()+std::chrono::milliseconds(30);
             while (std::chrono::steady_clock::now()<attempt && !cancelled()) {
                 std::string chunk;
                 const int state=read_available(chunk);
-                if (state<0) break;
+                if (state<0) {readiness_failed=true;break;}
+                if(state==0)std::this_thread::sleep_for(std::chrono::milliseconds(2));
                 readiness+=chunk;
                 if (readiness.find("name=")!=std::string::npos) {idle=true;break;}
             }
-            if (idle) break;
+            if (idle||readiness_failed) break;
         }
+        result.initialization_log=readiness;
         if (!idle) {
             result.error=cancelled()?"":"persistent engine did not become ready";
             close_process();return result;
         }
-        const int budget = request.turn_time_ms > 0 ? request.turn_time_ms : 5000;
+        int budget = request.turn_time_ms > 0 ? request.turn_time_ms : 5000;
+        if(request.deadline!=std::chrono::steady_clock::time_point::max()) {
+            const auto left=std::chrono::duration_cast<std::chrono::milliseconds>(
+                request.deadline-std::chrono::steady_clock::now()).count();
+            // Upstream clocks can overshoot their protocol allocation. Reserve
+            // response/cleanup time so a healthy engine keeps its table alive.
+            budget=std::max(1,std::min(budget,static_cast<int>(std::max(0LL,static_cast<long long>(left)-std::min(1000LL,static_cast<long long>(left)/10)))));
+        }
         std::string input="INFO timeout_turn "+std::to_string(budget)+
             "\nINFO timeout_match 3600000\nINFO time_left 3600000\nINFO thread_num "+
-            std::to_string(std::max(1,request.threads))+"\nYXBLOCKRESET\n";
+            std::to_string(std::max(1,request.threads))+"\n"+(rapfi_extensions_?"YXBLOCKRESET\n":"");
         if(request.prefer_nonloss)
             input+="INFO evaluator_draw_ratio 0\nINFO evaluator_draw_black_winrate "+
                 std::to_string(request.player==1?1:0)+"\nINFO draw_result "+std::to_string(request.player)+"\n";
+        if(!rapfi_extensions_&&(!allowed.empty()||multipv!=1)) {
+            result.error="expert does not support Rapfi root restrictions";return result;
+        }
+        if(rapfi_extensions_ && (request.rapfi_strength!=100 || strength_!=100)) {
+            strength_=std::clamp(request.rapfi_strength,0,100);
+            input+="INFO strength "+std::to_string(strength_)+"\n";
+        }
+        if(rapfi_extensions_ && observer) input+="INFO show_detail 3\n";
         input+=(allowed.empty()&&multipv==1?"BOARD\n":"YXBOARD\n");
         for (size_t i=0;i<request.moves.size();++i) {
             const Move m=request.moves[i];
@@ -212,8 +237,11 @@ public:
             input+="DONE\nYXNBEST "+std::to_string(std::clamp(multipv,1,8))+"\n";
         } else if(multipv>1) input+="YXNBEST "+std::to_string(std::min(8,multipv))+"\n";
         if (!send(input)) { result.error="persistent engine write failed"; close_process(); return result; }
-        const auto deadline=started+std::chrono::milliseconds(budget+10000);
+        const auto deadline=std::min(request.deadline,started+std::chrono::milliseconds(budget+10000));
         std::string pending;
+        Move leader{-1,-1};
+        auto changed=started;
+        bool stopping=false;
         while (!cancelled() && std::chrono::steady_clock::now()<deadline) {
             std::string chunk;
             const int state=read_available(chunk);
@@ -222,10 +250,25 @@ public:
             size_t newline;
             while ((newline=pending.find('\n'))!=std::string::npos) {
                 std::string line=pending.substr(0,newline); pending.erase(0,newline+1);
+                if(observer && (line.rfind("MESSAGE REALTIME ",0)==0 ||
+                    line.rfind("INFO PV ",0)==0 || line.rfind("INFO WINRATE ",0)==0 ||
+                    line.rfind("INFO BESTLINE ",0)==0))observer(line);
                 parse_search_info(line,result);
+                if(stable_ms>0 && !stopping) {
+                    Move best{-1,-1};
+                    if(line.rfind("INFO PV DONE",0)==0 && result.pending_pv==0)
+                        best=result.pending_line.move;
+                    else if(std::sscanf(line.c_str(),"MESSAGE REALTIME BEST %d,%d",&best.c,&best.r)!=2)
+                        best={-1,-1};
+                    if(best.r>=0 && (leader.r!=best.r || leader.c!=best.c) &&
+                       accepted_external_reply(request,best)) {
+                        leader=best;
+                        changed=std::chrono::steady_clock::now();
+                    }
+                }
                 Move candidate;
                 if (parse_external_move_line(line,candidate)) {
-                    if (!legal_external_move(request,candidate)) {
+                    if (!accepted_external_reply(request,candidate)) {
                         result.error="persistent engine returned an illegal move";
                         close_process(); return result;
                     }
@@ -250,7 +293,27 @@ public:
                     return result;
                 }
             }
+            // Ask Rapfi to finalize normally so the reply is validated and
+            // the next turn can reuse its search table.
+            if(!stopping && leader.r>=0 &&
+               std::chrono::steady_clock::now()-changed>=std::chrono::milliseconds(stable_ms)) {
+                if(!send("STOP\n")) { result.error="engine stop failed"; break; }
+                stopping=true;
+            }
             if (state==0) std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        if (!cancelled() && result.error.empty() && !result.completed_candidates.empty()) {
+            const auto best=std::max_element(result.completed_candidates.begin(),result.completed_candidates.end(),
+                [](const SearchLine& a,const SearchLine& b){return a.score<b.score;});
+            if(legal_external_move(request,best->move) && (allowed.empty() ||
+               std::any_of(allowed.begin(),allowed.end(),[&](Move m){return m.r==best->move.r&&m.c==best->move.c;}))) {
+                result.deadline_fallback=true;
+                result.move=best->move;result.score=best->score;result.depth=best->depth;
+                result.has_score=true;result.mate=std::abs(best->score)>=29500;
+                result.elapsed_ms=static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now()-started).count());
+                close_process();return result;
+            }
         }
         if (!cancelled() && result.error.empty()) result.error="persistent engine response timed out";
         close_process();
@@ -260,7 +323,10 @@ public:
 private:
     std::mutex mutex_;
     std::string searcher_;
+    int strength_=100;
     std::filesystem::path program_;
+    std::vector<std::string> arguments_;
+    bool rapfi_extensions_=true;
     int board_size_=0;
     int utility_player_=0;
     bool prefer_nonloss_=false;
@@ -281,7 +347,7 @@ private:
         startup.dwFlags=STARTF_USESTDHANDLES;
         startup.hStdInput=child_input;startup.hStdOutput=startup.hStdError=child_output;
         PROCESS_INFORMATION process{};
-        std::string command="\""+program_.string()+"\"";
+        std::string command=engine_command_line(program_.string(),arguments_);
         const auto directory=program_.parent_path().string();
         const bool ok=CreateProcessA(nullptr,command.data(),nullptr,nullptr,TRUE,CREATE_NO_WINDOW,
                                     nullptr,directory.c_str(),&startup,&process)!=FALSE;
@@ -305,7 +371,7 @@ private:
     void close_process() {
         if (process_) {
             if (alive()) TerminateProcess(process_,1);
-            WaitForSingleObject(process_,2000);CloseHandle(process_);process_=nullptr;
+            WaitForSingleObject(process_,100);CloseHandle(process_);process_=nullptr;
         }
         if (input_) {CloseHandle(input_);input_=nullptr;}
         if (output_) {CloseHandle(output_);output_=nullptr;}
@@ -320,12 +386,16 @@ private:
         if (!create_external_pipe(in)) return false;
         if (!create_external_pipe(out)) {::close(in[0]);::close(in[1]);return false;}
         const std::string program=program_.string(),directory=program_.parent_path().string();
+        std::vector<char*> argument_vector;
+        argument_vector.push_back(const_cast<char*>(program.c_str()));
+        for(const auto& arg:arguments_)argument_vector.push_back(const_cast<char*>(arg.c_str()));
+        argument_vector.push_back(nullptr);
         pid_=fork();
         if (pid_==0) {
             dup2(in[0],STDIN_FILENO);dup2(out[1],STDOUT_FILENO);dup2(out[1],STDERR_FILENO);
             for (int fd:{in[0],in[1],out[0],out[1]}) ::close(fd);
             if (chdir(directory.c_str())!=0) _exit(126);
-            execl(program.c_str(),program.c_str(),static_cast<char*>(nullptr));_exit(127);
+            execv(program.c_str(),argument_vector.data());_exit(127);
         }
         ::close(in[0]);::close(out[1]);
         if (pid_<0) {::close(in[1]);::close(out[0]);return false;}

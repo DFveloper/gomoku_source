@@ -1,0 +1,8 @@
+sangin source=expert-delegated workers=4 experts=1/1 depth=16 ms=6293 move=6,6 error=
+sangin source=expert-delegated workers=4 experts=1/1 depth=18 ms=6100 move=7,8 error=
+External engine Carbon Classic: /mnt/openwebui/gomoku/third_party/runtime/carbon/pbrain-carbon
+External engine Rapfi 2025 AVX2: /mnt/openwebui/gomoku/third_party/runtime/rapfi/pbrain-rapfi
+External engine AlphaGomoku MK26: /mnt/openwebui/gomoku/third_party/runtime/alphagomoku/pbrain-agomoku
+External engine XL / Niren: /mnt/openwebui/gomoku/third_party/runtime/xl/pbrain-xl
+Gomoku WebUI: http://127.0.0.1:59021
+Press Q in the WebUI or Ctrl+C to stop.

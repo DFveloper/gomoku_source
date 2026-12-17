@@ -1,0 +1,88 @@
+ply=2 player=2 engine=6 move=5,11 elapsed_ms=2615 error=none
+dual-rapfi plies=2 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=4,9 legal=1 error=
+root-council plies=2 roots=1 complete=0 promoted=0 depth=0 floor=16 reason=agreement-deepen move=4,9 phase_ms=0
+root-council-candidate plies=2 move=4,9 scored=0 eval=0 depth=0 goal_risk=0
+adaptive plies=2 initial=4,9 eval=38 final=4,9 eval=-18 depth=16 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=3 player=1 engine=2 move=4,9 elapsed_ms=5827 error=none
+ply=4 player=2 engine=6 move=4,12 elapsed_ms=6521 error=none
+dual-rapfi plies=4 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=6,10 legal=1 error=
+root-council plies=4 roots=2 complete=1 promoted=1 depth=18 floor=15 reason=common-search move=6,10 phase_ms=3104
+root-council-candidate plies=4 move=5,8 scored=1 eval=319 depth=18 goal_risk=0
+root-council-candidate plies=4 move=6,10 scored=1 eval=382 depth=18 goal_risk=0
+adaptive plies=4 initial=5,8 eval=389 final=6,10 eval=382 depth=18 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=5 player=1 engine=2 move=6,10 elapsed_ms=5787 error=none
+ply=6 player=2 engine=6 move=5,12 elapsed_ms=5068 error=none
+dual-rapfi plies=6 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=5,10 legal=1 error=
+root-council plies=6 roots=2 complete=0 promoted=0 depth=16 floor=19 reason=shallow move=6,12 phase_ms=3107
+root-council-candidate plies=6 move=6,12 scored=1 eval=386 depth=16 goal_risk=0
+root-council-candidate plies=6 move=5,10 scored=1 eval=434 depth=16 goal_risk=0
+adaptive plies=6 initial=6,12 eval=350 final=6,12 eval=350 depth=19 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=7 player=1 engine=2 move=6,12 elapsed_ms=5805 error=none
+ply=8 player=2 engine=6 move=6,11 elapsed_ms=2031 error=none
+dual-rapfi plies=8 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=7,11 legal=1 error=
+root-council plies=8 roots=2 complete=0 promoted=0 depth=15 floor=18 reason=shallow move=5,10 phase_ms=3101
+root-council-candidate plies=8 move=5,10 scored=1 eval=373 depth=15 goal_risk=0
+root-council-candidate plies=8 move=7,11 scored=1 eval=392 depth=15 goal_risk=0
+adaptive plies=8 initial=5,10 eval=389 final=5,10 eval=389 depth=18 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=9 player=1 engine=2 move=5,10 elapsed_ms=5870 error=none
+ply=10 player=2 engine=6 move=7,10 elapsed_ms=3338 error=none
+dual-rapfi plies=10 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=8,9 legal=1 error=
+root-council plies=10 roots=1 complete=0 promoted=0 depth=0 floor=18 reason=agreement-deepen move=8,9 phase_ms=0
+root-council-candidate plies=10 move=8,9 scored=0 eval=0 depth=0 goal_risk=0
+adaptive plies=10 initial=8,9 eval=392 final=8,9 eval=332 depth=19 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=11 player=1 engine=2 move=8,9 elapsed_ms=5948 error=none
+ply=12 player=2 engine=6 move=7,11 elapsed_ms=2822 error=none
+dual-rapfi plies=12 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=8,11 legal=1 error=
+root-council plies=12 roots=1 complete=0 promoted=0 depth=0 floor=17 reason=agreement-deepen move=8,11 phase_ms=0
+root-council-candidate plies=12 move=8,11 scored=0 eval=0 depth=0 goal_risk=0
+adaptive plies=12 initial=8,11 eval=381 final=8,11 eval=384 depth=20 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=13 player=1 engine=2 move=8,11 elapsed_ms=5927 error=none
+ply=14 player=2 engine=6 move=4,13 elapsed_ms=6521 error=none
+ply=15 player=1 engine=2 move=3,14 elapsed_ms=0 error=none
+ply=16 player=2 engine=6 move=7,13 elapsed_ms=2346 error=none
+dual-rapfi plies=16 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=7,9 legal=1 error=
+root-council plies=16 roots=2 complete=0 promoted=0 depth=13 floor=16 reason=shallow move=7,14 phase_ms=3119
+root-council-candidate plies=16 move=7,14 scored=1 eval=352 depth=13 goal_risk=0
+root-council-candidate plies=16 move=7,9 scored=1 eval=397 depth=13 goal_risk=0
+adaptive plies=16 initial=7,14 eval=343 final=7,14 eval=343 depth=16 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=17 player=1 engine=2 move=7,14 elapsed_ms=6080 error=none
+ply=18 player=2 engine=6 move=6,13 elapsed_ms=6522 error=none
+dual-rapfi plies=18 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=5,13 legal=1 error=
+root-council plies=18 roots=2 complete=1 promoted=0 depth=17 floor=16 reason=keep-primary move=5,13 phase_ms=3118
+root-council-candidate plies=18 move=5,13 scored=1 eval=389 depth=17 goal_risk=0
+root-council-candidate plies=18 move=8,13 scored=1 eval=331 depth=17 goal_risk=0
+adaptive plies=18 initial=5,13 eval=379 final=5,13 eval=389 depth=17 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=19 player=1 engine=2 move=5,13 elapsed_ms=5824 error=none
+ply=20 player=2 engine=6 move=7,9 elapsed_ms=6521 error=none
+ply=21 player=1 engine=2 move=7,12 elapsed_ms=0 error=none
+ply=22 player=2 engine=6 move=8,10 elapsed_ms=5305 error=none
+dual-rapfi plies=22 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=6,8 legal=1 error=
+root-council plies=22 roots=3 complete=0 promoted=0 depth=14 floor=16 reason=shallow move=3,10 phase_ms=3118
+root-council-candidate plies=22 move=3,10 scored=1 eval=386 depth=14 goal_risk=0
+root-council-candidate plies=22 move=6,8 scored=1 eval=360 depth=14 goal_risk=0
+root-council-candidate plies=22 move=7,8 scored=1 eval=330 depth=14 goal_risk=0
+adaptive plies=22 initial=3,10 eval=375 final=3,10 eval=375 depth=16 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=23 player=1 engine=2 move=3,10 elapsed_ms=5821 error=none
+ply=24 player=2 engine=6 move=3,12 elapsed_ms=3125 error=none
+dual-rapfi plies=24 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=6,8 legal=1 error=
+root-council plies=24 roots=3 complete=0 promoted=0 depth=26 floor=26 reason=positive-mate move=4,10 phase_ms=3104
+root-council-candidate plies=24 move=4,10 scored=1 eval=29979 depth=13 goal_risk=0
+root-council-candidate plies=24 move=6,8 scored=1 eval=375 depth=13 goal_risk=0
+root-council-candidate plies=24 move=2,11 scored=1 eval=370 depth=13 goal_risk=0
+adaptive plies=24 initial=4,10 eval=29979 final=4,10 eval=29979 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=25 player=1 engine=2 move=4,10 elapsed_ms=5988 error=none
+ply=26 player=2 engine=6 move=2,10 elapsed_ms=47 error=none
+dual-rapfi plies=26 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=4,8 legal=1 error=
+root-council plies=26 roots=2 complete=0 promoted=0 depth=26 floor=26 reason=positive-mate move=4,8 phase_ms=3115
+root-council-candidate plies=26 move=4,8 scored=1 eval=29981 depth=20 goal_risk=0
+root-council-candidate plies=26 move=2,11 scored=1 eval=241 depth=20 goal_risk=0
+adaptive plies=26 initial=4,8 eval=29981 final=4,8 eval=29981 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=27 player=1 engine=2 move=4,8 elapsed_ms=5942 error=none
+ply=28 player=2 engine=6 move=2,12 elapsed_ms=6522 error=none
+ply=29 player=1 engine=2 move=1,12 elapsed_ms=0 error=none
+ply=30 player=2 engine=6 move=0,13 elapsed_ms=50 error=none
+ply=31 player=1 engine=2 move=4,7 elapsed_ms=0 error=none
+ply=32 player=2 engine=6 move=4,6 elapsed_ms=47 error=none
+ply=33 player=1 engine=2 move=4,11 elapsed_ms=0 error=none
+star_case=4 opponent=6 start=3,11 lumen=black winner=1 plies=33 lumen_avg_ms=4051 lumen_max_ms=6080 opponent_avg_ms=3712 opponent_max_ms=6522 termination=normal status=PASS error=none
+moves=3,11 5,11 4,9 4,12 6,10 5,12 6,12 6,11 5,10 7,10 8,9 7,11 8,11 4,13 3,14 7,13 7,14 6,13 5,13 7,9 7,12 8,10 3,10 3,12 4,10 2,10 4,8 2,12 1,12 0,13 4,7 4,6 4,11

@@ -1,0 +1,160 @@
+{
+  "losses": [
+    {
+      "profile": "moe_black_4t_7s_20261125",
+      "opponent": "rapfi",
+      "case": 16,
+      "start_one_based": [
+        12,
+        12
+      ],
+      "final_plies": 104,
+      "normal_legal_loss": true,
+      "first_reported_score_below_minus300": {
+        "position_plies": 70,
+        "move": [
+          2,
+          4
+        ],
+        "reported_score": -383,
+        "depth": 11
+      },
+      "first_reported_negative_mate": {
+        "position_plies": 76,
+        "move": [
+          1,
+          4
+        ],
+        "reported_score": -29972,
+        "depth": 21
+      },
+      "source_log": "tools/results/moe_black_4t_7s_20261125/rapfi_16.log",
+      "caution": "Engine evaluations are not independent proofs or causal identification of the losing move."
+    },
+    {
+      "profile": "moe_rapfi_dev_black_4t_7s_20261125",
+      "opponent": "alpha",
+      "case": 12,
+      "start_one_based": [
+        12,
+        4
+      ],
+      "final_plies": 96,
+      "normal_legal_loss": true,
+      "first_reported_score_below_minus300": {
+        "position_plies": 30,
+        "move": [
+          7,
+          11
+        ],
+        "reported_score": -406,
+        "depth": 20
+      },
+      "first_reported_negative_mate": {
+        "position_plies": 52,
+        "move": [
+          9,
+          3
+        ],
+        "reported_score": -29976,
+        "depth": 25
+      },
+      "source_log": "tools/results/moe_rapfi_dev_black_4t_7s_20261125/alpha_12.log",
+      "caution": "Engine evaluations are not independent proofs or causal identification of the losing move."
+    },
+    {
+      "profile": "moe_rapfi_dev_black_4t_7s_20261125",
+      "opponent": "rapfi",
+      "case": 0,
+      "start_one_based": [
+        4,
+        4
+      ],
+      "final_plies": 78,
+      "normal_legal_loss": true,
+      "first_reported_score_below_minus300": {
+        "position_plies": 48,
+        "move": [
+          6,
+          12
+        ],
+        "reported_score": -362,
+        "depth": 18
+      },
+      "first_reported_negative_mate": {
+        "position_plies": 58,
+        "move": [
+          7,
+          2
+        ],
+        "reported_score": -29978,
+        "depth": 21
+      },
+      "source_log": "tools/results/moe_rapfi_dev_black_4t_7s_20261125/rapfi_00.log",
+      "caution": "Engine evaluations are not independent proofs or causal identification of the losing move."
+    },
+    {
+      "profile": "moe_rapfi_dev_black_4t_7s_20261125",
+      "opponent": "rapfi",
+      "case": 4,
+      "start_one_based": [
+        4,
+        12
+      ],
+      "final_plies": 112,
+      "normal_legal_loss": true,
+      "first_reported_score_below_minus300": {
+        "position_plies": 78,
+        "move": [
+          6,
+          0
+        ],
+        "reported_score": -324,
+        "depth": 19
+      },
+      "first_reported_negative_mate": {
+        "position_plies": 88,
+        "move": [
+          11,
+          13
+        ],
+        "reported_score": -29974,
+        "depth": 22
+      },
+      "source_log": "tools/results/moe_rapfi_dev_black_4t_7s_20261125/rapfi_04.log",
+      "caution": "Engine evaluations are not independent proofs or causal identification of the losing move."
+    },
+    {
+      "profile": "moe_rapfi_dev_black_4t_7s_20261125",
+      "opponent": "rapfi",
+      "case": 12,
+      "start_one_based": [
+        12,
+        4
+      ],
+      "final_plies": 142,
+      "normal_legal_loss": true,
+      "first_reported_score_below_minus300": {
+        "position_plies": 114,
+        "move": [
+          10,
+          8
+        ],
+        "reported_score": -317,
+        "depth": 15
+      },
+      "first_reported_negative_mate": {
+        "position_plies": 118,
+        "move": [
+          2,
+          12
+        ],
+        "reported_score": -29968,
+        "depth": 19
+      },
+      "source_log": "tools/results/moe_rapfi_dev_black_4t_7s_20261125/rapfi_12.log",
+      "caution": "Engine evaluations are not independent proofs or causal identification of the losing move."
+    }
+  ],
+  "next_validation": "Test fixes on these continuations and held-out replies, then rerun all 27 fixed-profile games. Suffix probes are not acceptance wins."
+}

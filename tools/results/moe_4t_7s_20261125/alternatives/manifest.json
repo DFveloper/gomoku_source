@@ -1,0 +1,29 @@
+{
+  "turn_ms": 7000,
+  "threads": 4,
+  "case": 9,
+  "opponent": "rapfi",
+  "tasks": [
+    [
+      "mcts",
+      {
+        "GOMOKU_MCTS_SEARCH": "1"
+      },
+      "8,9,26,27"
+    ],
+    [
+      "book",
+      {
+        "GOMOKU_EXPERIENCE_BOOK": "/mnt/openwebui/gomoku/tools/results/star_fixed_positive_20261113/experience.snapshot",
+        "GOMOKU_NONLOSS_OBJECTIVE": "1",
+        "GOMOKU_RAPFI_BOOK_ONLY": "1",
+        "GOMOKU_BLACK_DRAW_SAFETY": "1"
+      },
+      "10,11,28,29"
+    ]
+  ],
+  "sha256": {
+    "/mnt/openwebui/gomoku/tools/results/moe_4t_7s_20261125/alternatives/benchmark.snapshot": "40771d8d111a4a5824729afaa916c9dc0a4195fe36d3407511eff14c115694aa",
+    "/mnt/openwebui/gomoku/tools/results/star_fixed_positive_20261113/experience.snapshot": "e7564d85f8a19fc41695ae9bd6e332f97615c13b6c0cd732d3dc4870a78f6ade"
+  }
+}

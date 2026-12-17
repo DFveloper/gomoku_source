@@ -56,7 +56,7 @@ with Path(os.environ['LOOP_UNIT_COUNTER']).open('a') as out:out.write('game\\n')
 fail=os.environ.get('LOOP_UNIT_FAIL') and opponent==4 and case==3
 fail=fail or (os.environ.get('LOOP_UNIT_FAIL_ALPHA') and opponent==5 and case==3 and os.environ.get('GOMOKU_ALPHA_LEGACY')=='1')
 if os.environ.get('LOOP_UNIT_FAIL') and not fail:time.sleep(0.05)
-print(f'star_case={case} opponent={opponent} start={3+4*(point//3)},{3+4*(point%3)} lumen={"black" if case%2==0 else "white"} winner={1 if fail else 0} plies={35 if fail else 225} status={"FAIL" if fail else "PASS"} error=none')
+print(f'star_case={case} opponent={opponent} start={3+4*(point//3)},{3+4*(point%3)} lumen={"black" if case%2==0 else "white"} winner={1 if fail else 0} plies={35 if fail else 225} lumen_avg_ms=1 lumen_max_ms=1 opponent_avg_ms=1 opponent_max_ms=1 status={"FAIL" if fail else "PASS"} error=none')
 sys.exit(1 if fail else 0)
 """)
             trainer.write_text("""#!/usr/bin/env python3

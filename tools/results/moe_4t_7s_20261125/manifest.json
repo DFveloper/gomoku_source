@@ -1,0 +1,53 @@
+{
+  "diagnostic": "four fresh center/White games; not a 54-game acceptance run",
+  "threads": 4,
+  "turn_ms": 7000,
+  "tasks": [
+    [
+      "rapfi-normal",
+      4,
+      false,
+      "0,1,18,19"
+    ],
+    [
+      "rapfi-nonloss",
+      4,
+      true,
+      "2,3,20,21"
+    ],
+    [
+      "alpha-nonloss",
+      5,
+      true,
+      "4,5,22,23"
+    ],
+    [
+      "niren-normal",
+      6,
+      false,
+      "6,7,24,25"
+    ]
+  ],
+  "sha256": {
+    "engine_adapter.h": "26b8950ec3a31c84562109cbd6209f2493af7d5de95370a4f3873335f04b2038",
+    "engine_adaptive.h": "3514e40e08def45036f3e892040b3dd20c4ae004cab8d766de51177b12cd2f05",
+    "engine_ensemble.h": "c7e850462a5b21924520eb894ba30990900b1552c0bce3c80272680e39f60303",
+    "engine_strength.h": "95fbd35d9151bf6463b78714046f01cd60931fe819d2373c94331c32b7cc1917",
+    "engine_session.h": "bb97e5b2f30168db568af28b1fb8ca64e349c4d1b520543852c28c4ac6d97ccf",
+    "engine_benchmark.cpp": "0e0a3e6c20b64498f9fb0f5e659171efeb92b9b1488575a053513c9737336b18",
+    "/mnt/openwebui/gomoku/tools/results/moe_4t_7s_20261125/benchmark.snapshot": "01089d82568f6173f16824f7b5b115a5599ac3c13f1ac307e4d149e066752089",
+    "third_party/runtime/rapfi/config.windows.toml": "80347e8abeade6281211bb08b7e56c798d1e562116b1b024db39159ca44d17f2",
+    "third_party/runtime/rapfi/config.toml": "d19a1514845feb149c7a146a68605ddfcd00ee674f1296850c578b1923de04c7",
+    "third_party/runtime/alphagomoku/config.json": "e627f9aa3c5bf16979c56b163640342bb86e806926ed30fa21ae82f2147e734b",
+    "third_party/runtime/alphagomoku/swap2_openings.json": "21bf655618af32a25c19917151f46d79aa532264b4895948da3e657e25da566b",
+    "third_party/runtime/rapfi/mix9svqstandard_bs15.bin.lz4": "84334f5db96f45b3e36ebdde06d2259d878ae1eb347b7cf74574ac908b8d9e7d",
+    "third_party/runtime/rapfi/model210901.bin": "2fa08cb15cf240d9533548c3e011b03d46809f6858362e97ee873d0632aa2015",
+    "third_party/runtime/rapfi/mix9svqfreestyle_bsmix.bin.lz4": "6bc0d1b0ff8e1d857f7f412923cd458f38f1a435087c91ae71fec3676c23ef62",
+    "third_party/runtime/rapfi/mix9svqrenju_bs15_white.bin.lz4": "a31f318518d3b5630489054d9eb013fd5353c553999640c2bcfd8d95e6fe4e4e",
+    "third_party/runtime/rapfi/mix9svqrenju_bs15_black.bin.lz4": "7ab8c974c30da07717ce6a504616a62ac8c981500503f0ced0fadefd3f46c5ec",
+    "third_party/runtime/alphagomoku/networks/renju_conv_8x128.bin": "33eeec670c55ad7fedf1b78bfb7f44f7f747826e03e71beeb6f5e956981db63e",
+    "third_party/runtime/rapfi/pbrain-rapfi": "fff31bf2d2b1189769e97eecdf55f9b5dd0883dbfbb7273c7189ee93f18c6c7d",
+    "third_party/runtime/alphagomoku/pbrain-agomoku": "8ab8d6a5e39a7dd0fc25a88d885242355482c6b3028089260095938136f85c6d",
+    "third_party/runtime/xl/pbrain-xl": "2dedac3f37a9ee8c153befdb996553ea9b2330f7badf44c81234719a4919b704"
+  }
+}

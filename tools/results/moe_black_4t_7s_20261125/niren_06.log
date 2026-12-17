@@ -1,0 +1,28 @@
+ply=2 player=2 engine=6 move=8,2 elapsed_ms=3458 error=none
+adaptive plies=2 initial=8,5 eval=345 final=8,5 eval=345 depth=16 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=3 player=1 engine=2 move=8,5 elapsed_ms=5997 error=none
+ply=4 player=2 engine=6 move=9,3 elapsed_ms=1716 error=none
+adaptive plies=4 initial=7,4 eval=431 final=7,4 eval=431 depth=16 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=5 player=1 engine=2 move=7,4 elapsed_ms=6027 error=none
+ply=6 player=2 engine=6 move=10,4 elapsed_ms=3194 error=none
+adaptive plies=6 initial=7,1 eval=29979 final=7,1 eval=29979 depth=30 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=7 player=1 engine=2 move=7,1 elapsed_ms=5995 error=none
+ply=8 player=2 engine=6 move=7,2 elapsed_ms=1786 error=none
+adaptive plies=8 initial=6,3 eval=29981 final=6,3 eval=29981 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=9 player=1 engine=2 move=6,3 elapsed_ms=6143 error=none
+ply=10 player=2 engine=6 move=5,2 elapsed_ms=2385 error=none
+adaptive plies=10 initial=6,2 eval=29983 final=6,2 eval=29983 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=11 player=1 engine=2 move=6,2 elapsed_ms=5109 error=none
+ply=12 player=2 engine=6 move=6,4 elapsed_ms=3431 error=none
+adaptive plies=12 initial=7,7 eval=29985 final=7,7 eval=29985 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=13 player=1 engine=2 move=7,7 elapsed_ms=5985 error=none
+ply=14 player=2 engine=6 move=5,3 elapsed_ms=2052 error=none
+ply=15 player=1 engine=2 move=9,5 elapsed_ms=499 error=none
+ply=16 player=2 engine=6 move=12,6 elapsed_ms=49 error=none
+ply=17 player=1 engine=2 move=11,5 elapsed_ms=0 error=none
+ply=18 player=2 engine=6 move=10,6 elapsed_ms=48 error=none
+ply=19 player=1 engine=2 move=10,5 elapsed_ms=0 error=none
+ply=20 player=2 engine=6 move=7,5 elapsed_ms=47 error=none
+ply=21 player=1 engine=2 move=12,5 elapsed_ms=0 error=none
+star_case=6 opponent=6 start=7,3 lumen=black winner=1 plies=21 lumen_avg_ms=3575 lumen_max_ms=6143 opponent_avg_ms=1816 opponent_max_ms=3458 termination=normal status=PASS error=none
+moves=7,3 8,2 8,5 9,3 7,4 10,4 7,1 7,2 6,3 5,2 6,2 6,4 7,7 5,3 9,5 12,6 11,5 10,6 10,5 7,5 12,5

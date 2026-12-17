@@ -53,6 +53,23 @@ inline std::filesystem::path external_runtime_path(const std::filesystem::path& 
     return runtime_root / relative;
 }
 
+// Windows argv quoting, including empty arguments and trailing backslashes.
+inline std::string quote_engine_argument(const std::string& argument) {
+    std::string out="\"";size_t slashes=0;
+    for(char ch:argument) {
+        if(ch=='\\'){++slashes;continue;}
+        out.append(slashes*(ch=='"'?2:1),'\\');slashes=0;
+        if(ch=='"')out+='\\';
+        out+=ch;
+    }
+    out.append(slashes*2,'\\');return out+'"';
+}
+inline std::string engine_command_line(const std::string& program,const std::vector<std::string>& arguments) {
+    std::string command=quote_engine_argument(program);
+    for(const auto& arg:arguments)command+=" "+quote_engine_argument(arg);
+    return command;
+}
+
 struct ExternalEngineRequest {
     EngineVersion version = EngineVersion::CurrentV3;
     std::vector<Move> moves;
@@ -66,11 +83,16 @@ struct ExternalEngineRequest {
     // opponent should always send.
     int max_depth_hint = 0;
     int turn_time_ms = 0; // Explicit shared-clock budget; zero uses the level mapping.
+    std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max();
+    std::vector<std::string> arguments; // Passed directly to the process, never through a shell.
+    int startup_timeout_ms = 5000; // Still bounded by the absolute move deadline.
+    bool rapfi_extensions = true; // Generic Gomocup experts must not receive Rapfi-only root commands.
     int threads = 1; // Gomocup thread_num; explicit for reproducible CPU allocation.
     bool referee_accept_black_foul = false; // Return an attempted foul for adjudication, never for engine selection.
     bool prefer_nonloss = false; // Internal search utility only; the referee still scores actual draws.
     std::filesystem::path program;
     const std::atomic<bool>* cancel = nullptr;
+    int rapfi_strength = 100; // Only the training opponent requests a handicap.
 };
 
 inline void external_request_board(const ExternalEngineRequest& request,
@@ -130,6 +152,8 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
         error = reason;
         return Move{-1, -1};
     };
+    if(request.cancel&&request.cancel->load())return {-1,-1};
+    if(std::chrono::steady_clock::now()>=request.deadline)return fail("move deadline expired");
     if (request.program.empty()) return fail("engine runtime binary not found");
 
     SECURITY_ATTRIBUTES inherit{};
@@ -158,7 +182,7 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
     PROCESS_INFORMATION process{};
 
     std::string program = request.program.string();
-    std::string command = "\"" + program + "\"";
+    std::string command = engine_command_line(program,request.arguments);
     std::string working_dir = request.program.parent_path().string();
     BOOL created = CreateProcessA(nullptr, command.data(), nullptr, nullptr, TRUE,
                                   CREATE_NO_WINDOW, nullptr,
@@ -204,6 +228,7 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
     std::string output;
     auto deadline = std::chrono::steady_clock::now() +
                     std::chrono::milliseconds(std::max(30000, turn_time_ms + 15000));
+    deadline = std::min(deadline, request.deadline);
     bool timed_out = false;
     bool illegal_move = false;
     auto consume_lines = [&](bool include_partial) {
@@ -256,9 +281,13 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
                 illegal_move ? "returned no legal move" :
                 timed_out ? "did not answer in time" : "returned no move";
     }
-    if (WaitForSingleObject(process.hProcess, 2000) == WAIT_TIMEOUT) {
+    DWORD cleanup_ms=2000;
+    if(request.deadline!=std::chrono::steady_clock::time_point::max())
+        cleanup_ms=static_cast<DWORD>(std::clamp<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
+            request.deadline-std::chrono::steady_clock::now()).count(),0,2000));
+    if (WaitForSingleObject(process.hProcess, cleanup_ms) == WAIT_TIMEOUT) {
         TerminateProcess(process.hProcess, 1);
-        WaitForSingleObject(process.hProcess, 2000);
+        WaitForSingleObject(process.hProcess, 100);
     }
     CloseHandle(process.hThread);
     CloseHandle(process.hProcess);
@@ -316,6 +345,8 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
         error = reason;
         return Move{-1, -1};
     };
+    if(request.cancel&&request.cancel->load())return {-1,-1};
+    if(std::chrono::steady_clock::now()>=request.deadline)return fail("move deadline expired");
     if (request.program.empty()) return fail("engine runtime binary not found");
 
     int to_child[2] = {-1, -1}, from_child[2] = {-1, -1};
@@ -333,6 +364,10 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
     if (path_error) absolute_program = request.program;
     std::string program_string = absolute_program.string();
     std::string working_dir = absolute_program.parent_path().string();
+    std::vector<char*> argument_vector;
+    argument_vector.push_back(const_cast<char*>(program_string.c_str()));
+    for(const auto& arg:request.arguments)argument_vector.push_back(const_cast<char*>(arg.c_str()));
+    argument_vector.push_back(nullptr);
     pid_t pid = fork();
     if (pid < 0) {
         for (int fd : {to_child[0], to_child[1], from_child[0], from_child[1]}) close(fd);
@@ -348,7 +383,7 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
             int changed_directory = chdir(working_dir.c_str());
             (void)changed_directory;
         }
-        execl(program_string.c_str(), request.program.filename().c_str(), static_cast<char*>(nullptr));
+        execv(program_string.c_str(),argument_vector.data());
         _exit(127);
     }
     close(to_child[0]);
@@ -383,6 +418,7 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
     std::string output;
     auto deadline = steady_clock::now() +
                      std::chrono::milliseconds(std::max(30000, turn_time_ms + 15000));
+    deadline = std::min(deadline, request.deadline);
     bool timed_out = false;
     bool illegal_move = false;
     auto consume_lines = [&](bool include_partial) {
@@ -436,6 +472,7 @@ inline Move run_external_engine(const ExternalEngineRequest& request, std::strin
     for (int attempt = 0; attempt < 100; ++attempt) {
         pid_t done = waitpid(pid, &status, WNOHANG);
         if (done == pid || done < 0) { reaped = true; break; }
+        if (std::chrono::steady_clock::now() >= request.deadline) break;
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
     if (!reaped) {

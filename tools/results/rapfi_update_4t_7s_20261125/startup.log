@@ -1,0 +1,8 @@
+MESSAGE Load config from /mnt/openwebui/gomoku/.run/rapfi-script-check/runtime/config.toml
+MESSAGE Evaluator set to mix9svq.
+name="Rapfi", version="0.44.01 (g++ 15.2.0 on Linux SSE41 AVX2 BMI2)", author="Rapfi developers (see AUTHORS file)", country="China"
+OK
+MESSAGE mix9svq nnue: load weight from /mnt/openwebui/gomoku/.run/rapfi-script-check/runtime/mix9svqrenju_bs15_black.bin.lz4
+MESSAGE mix9svq nnue: load weight from /mnt/openwebui/gomoku/.run/rapfi-script-check/runtime/mix9svqrenju_bs15_white.bin.lz4
+MESSAGE mix9svq nnue: weight loaded in 147ms
+7,7

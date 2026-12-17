@@ -18,7 +18,11 @@
 
 #include "gomoku_core.h"
 #include "engine_strength.h"
+#include "engine_sangin.h"
+#include "sangin_learning.h"
+#include "sangin_trace.h"
 #include "public_mode_common.h"
+#include "shared_inference.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -28,6 +32,7 @@ using Socket = SOCKET;
 constexpr Socket kInvalidSocket = INVALID_SOCKET;
 #else
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -81,6 +86,7 @@ struct Game {
 Game game;
 atomic<bool> running{true};
 atomic<int> active_ai_workers{0};
+atomic<int> active_connections{0};
 Socket listener_socket = kInvalidSocket;
 filesystem::path web_root;
 filesystem::path sangin_web_root;
@@ -589,23 +595,40 @@ pair<int, string> public_review_response(const string& body, int forced_size = 0
 }
 
 gomoku::Move choose_public_ai_move(int board[kMaxBoard][kMaxBoard], int size,
-                                   const vector<gomoku::Move>& history, int engine, int level, bool strong_sangin = false, bool sangin_profile = false) {
+                                   const vector<gomoku::Move>& history, int engine, int level, bool strong_sangin = false, bool sangin_profile = false, gomoku::EnsembleStats* report = nullptr,
+                                   const gomoku::SearchObserver& observer = {}) {
     atomic<bool> cancel{false};
     gomoku::OpponentStyle style = gomoku::analyze_opponent_style(size, history, 1);
     gomoku::Move last_ai = gomoku_public::last_for(history, 2);
     gomoku::Move move{-1, -1};
+    if(sangin_profile&&!strong_sangin) {
+        string error;
+        auto config=gomoku::sangin_config(ai_threads);
+        config.observer=observer;
+        config.stable_ms=3000;
+        const filesystem::path live=".run/rapfi-live/runtime/pbrain-rapfi";
+        if(observer && config.primary_program.empty() && filesystem::is_regular_file(live))
+            config.primary_program=live;
+        const auto reply=gomoku::sangin_engine().choose(board,size,history,2,
+            engine_runtime_root,config,error,&cancel);
+        if(!error.empty())cerr<<"[sangin] "<<error<<'\n';
+        if(report)*report=reply;
+        return reply.move;
+    }
     if (strong_sangin || engine == static_cast<int>(gomoku::EngineVersion::CurrentV3)) {
         string error;
         move = gomoku::choose_strong_move(
-            board, size, history, 2, level, ai_threads, engine_runtime_root, error, &cancel);
+            board, size, history, 2, level, sangin_profile?std::min(18,ai_threads>0?ai_threads:18):ai_threads, engine_runtime_root, error, &cancel,
+            gomoku::EngineVersion::CurrentV3,report);
     } else if (engine >= static_cast<int>(gomoku::EngineVersion::CarbonClassic)) {
         string error;
         gomoku::ExternalEngineRequest request;
         request.version = static_cast<gomoku::EngineVersion>(engine);
         request.moves = history;
+        request.threads = max(1,ai_threads);
         request.player = 2;
         request.level = level;
-        if (sangin_profile) request.turn_time_ms = 5000;
+
         request.board_size = size;
         request.program = gomoku::external_runtime_path(engine_runtime_root, request.version);
         request.cancel = &cancel;
@@ -624,6 +647,103 @@ gomoku::Move choose_public_ai_move(int board[kMaxBoard][kMaxBoard], int size,
     if (!gomoku::is_legal_move(board, size, 2, move)) move = gomoku::first_legal_move(board, size, 2);
     return move;
 }
+
+// Only the latest game to receive a legal human move owns the public feed.
+struct SanginFeed {
+    mutex guard;
+    unsigned long long revision=0;
+    vector<gomoku::Move> history;
+    vector<double> rates;
+    string snapshot="{}";
+    string owner;
+
+    bool finished=false,searching=false,tracked=false;
+    void heartbeat(const string& token) {
+        lock_guard<mutex> lock(guard);
+        if(!finished && !token.empty() && owner==token) {
+            tracked=true;
+            gomoku::InferenceSlot::pauseTraining(searching?60:15);
+        }
+    }
+    SanginTrace trace;
+
+    void event(unsigned long long expected,const string& line) {
+        lock_guard<mutex> lock(guard);
+        if(!searching || expected!=revision)return;
+        trace.accept(line);
+        if(trace.winRate>=0 && !rates.empty())rates.back()=trace.blackPercent(2);
+    }
+    string broadcast() {
+        lock_guard<mutex> lock(guard);
+        // The training pause can expire independently of the displayed game.
+        if(history.empty())return {};
+        ostringstream out;
+        out<<snapshot.substr(0,snapshot.size()-1)<<",\"revision\":"<<revision;
+        writeBroadcastRates(out,rates);
+        if(searching){out<<",\"search\":";trace.write(out);}
+        out<<'}';
+        return out.str();
+    }
+
+    bool clear(const string& token, bool new_game) {
+        lock_guard<mutex> lock(guard);
+        if(history.empty()) return true;
+        // Older tabs have no token. An explicit new game can retire a completed
+        // broadcast, but cannot interrupt a different live game.
+        if((token.empty() || token!=owner) && !(new_game && finished)) return false;
+        // Leaving the page releases the engine, but keeps the board on air.
+        if(!new_game) {
+            tracked=false;
+            gomoku::InferenceSlot::pauseTraining(0);
+            return false;
+        }
+        ++revision; // Discard any reply still being calculated.
+        gomoku::InferenceSlot::pauseTraining(0);
+        searching=false;tracked=false;trace={};
+        history.clear();
+        rates.clear();
+        owner.clear();
+        snapshot="{}";
+        finished=false;
+        return true;
+    }
+
+    unsigned long long publish(const string& token,const vector<gomoku::Move>& moves,int winner,
+                               bool thinking,unsigned long long expected=0) {
+        lock_guard<mutex> lock(guard);
+        if(expected && expected!=revision) return 0;
+        // A searched line remains applicable after White plays its first
+        // move. A book correction to another square must not inherit it.
+        double rate=-1;
+        if(winner)rate=winner==1?100:0;
+        else if(moves.size()==225)rate=50;
+        else if(expected && moves.size()==history.size()+1 &&
+                trace.evaluatedSquare==15*moves.back().r+moves.back().c)
+            rate=trace.blackPercent(2);
+        searching=thinking;
+        trace={};
+        if(owner!=token)tracked=false;
+        owner=token;
+        finished=winner!=0 || moves.size()==225;
+        gomoku::InferenceSlot::pauseTraining(finished?0:searching?60:tracked?15:180);
+        size_t same=0;
+        while(same<history.size() && same<moves.size() &&
+              history[same].r==moves[same].r && history[same].c==moves[same].c) ++same;
+        rates.resize(same);
+        rates.resize(moves.size(),-1);
+        rates.back()=rate;
+        history=moves;
+        ostringstream out;
+        out<<"{\"moves\":[";
+        for(size_t i=0;i<moves.size();++i)
+            out<<(i?",":"")<<'['<<moves[i].r<<','<<moves[i].c<<']';
+        out<<"]";
+        out<<",\"winner\":"<<winner<<",\"status\":\""
+           <<(thinking?"백 계산 중":moves.size()==225?"무승부":"흑 차례")<<"\"}";
+        snapshot=out.str();
+        return ++revision;
+    }
+} sangin_feed;
 
 pair<int, string> public_move_response(const string& body, bool sangin = false) {
     const int size = sangin ? 15 : json_int(body, "size", kDefaultBoard);
@@ -646,21 +766,41 @@ pair<int, string> public_move_response(const string& body, bool sangin = false) 
     moves.push_back({row, col});
     gomoku::WinLine line;
     int winner = 0;
+    const string token=sangin?json_string(body,"liveToken"):"";
+    double humanRate=sangin?black_winrate(board,size,2):0;
     gomoku::Move ai_move{-1, -1};
     if (gomoku::check_win_at(board, size, row, col, 1, &line)) winner = 1;
     else if (moves.size() < static_cast<size_t>(size * size)) {
-        ai_move = choose_public_ai_move(board, size, moves, engine, level, sangin && sangin_candidate, sangin);
+        auto revision=sangin?sangin_feed.publish(token,moves,0,true):0;
+        gomoku::InferenceSlot slot;
+        gomoku::EnsembleStats report;
+        gomoku::SearchObserver observer;
+        if(sangin)observer=[revision](const string& line){sangin_feed.event(revision,line);};
+        ai_move = choose_public_ai_move(board, size, moves, engine, level, sangin && sangin_candidate,
+                                        sangin, sangin ? &report : nullptr,observer);
+        if(sangin && !report.local_proved_win && report.source!=gomoku::EnsembleSource::LocalTactics &&
+           report.source!=gomoku::EnsembleSource::LocalEndgame)
+            ai_move=sangin_learning::book().correct(board,ai_move);
+        if(sangin&&!gomoku::is_legal_move(board,size,2,ai_move)) {
+            sangin_feed.publish(token,moves,0,false,revision);
+            return {503,"{\"error\":\"AI is busy; please retry\"}"};
+        }
         if (gomoku::is_legal_move(board, size, 2, ai_move)) {
             board[ai_move.r][ai_move.c] = 2;
             moves.push_back(ai_move);
             if (gomoku::check_win_at(board, size, ai_move.r, ai_move.c, 2, &line)) winner = 2;
+            if(sangin) sangin_feed.publish(token,moves,winner,false,revision);
         }
     }
     const bool game_over = winner != 0 || moves.size() == static_cast<size_t>(size * size);
     vector<MoveReview> reviews;
+    if(sangin && ai_move.r<0) sangin_feed.publish(token,moves,winner,false);
+    if(sangin && winner==1) sangin_learning::submit(moves);
     if (game_over) reviews = compute_reviews(moves, size);
     ostringstream out;
-    out << "{\"aiMove\":";
+    out << "{";
+    if(sangin) out << "\"rates\":[" << humanRate << "," << black_winrate(board,size,1) << "],";
+    out << "\"aiMove\":";
     if (ai_move.r < 0) out << "null"; else out << '[' << ai_move.r << ',' << ai_move.c << ']';
     out << ",\"winner\":" << winner << ",\"gameOver\":" << (game_over ? "true" : "false")
         << ",\"winLine\":" << gomoku_public::line_json(line)
@@ -751,8 +891,8 @@ bool serve_file_from(Socket socket, const filesystem::path& root, const string& 
         const string script_marker = "__GOMOKU_SCRIPT__";
         const bool sangin = root == sangin_web_root;
         if (sangin && sangin_candidate) {
-            size_t label = body.find("RAPFI 2025");
-            if (label != string::npos) body.replace(label, 10, "RAPFI + ALPHA");
+            size_t label = body.find("Lumen 4 Gomoku · LEVEL 5");
+            if (label != string::npos) body.insert(label + string("Lumen 4 Gomoku").size(), " + Alpha");
         }
         const string script_name = (public_mode || sangin) ? "public_app.js" : "app.js";
         while ((at = body.find(script_marker)) != string::npos)
@@ -769,7 +909,7 @@ bool serve_file(Socket socket, const string& path) {
 bool serve_sangin_file(Socket socket, const string& path) {
     string local_path = path.substr(string("/sangin").size());
     if (local_path.empty()) local_path = "/";
-    if (local_path == "/og.png")
+    if (local_path == "/og.png" || local_path == "/trace.js")
         return serve_file_from(socket, web_root, local_path, public_origin + "/sangin");
     return serve_file_from(socket, sangin_web_root, local_path, public_origin + "/sangin");
 }
@@ -780,14 +920,47 @@ void save_named_file(const string& name, const string& body) {
 }
 
 void handle_connection(Socket socket) {
+    struct ConnectionGuard {~ConnectionGuard(){--active_connections;}} connection_guard;
     Request request;
     if (!read_request(socket, request)) { close_socket(socket); return; }
     if (request.method == "GET" && request.path == "/sangin") {
         respond(socket, 301, "text/plain; charset=utf-8", "Redirecting\n", "Location: sangin/\r\n");
+    } else if (request.method == "POST" && request.path == "/sangin/api/live/heartbeat") {
+        sangin_feed.heartbeat(json_string(request.body,"liveToken"));
+        respond(socket,200,"application/json; charset=utf-8","{}");
+    } else if (request.method == "POST" && request.path == "/sangin/api/live/clear") {
+        const bool cleared=sangin_feed.clear(json_string(request.body,"liveToken"),
+                                              json_int(request.body,"newGame",0)==1);
+        respond(socket,200,"application/json; charset=utf-8",
+                cleared?R"({"cleared":true})":R"({"cleared":false})");
+    } else if (request.method == "GET" && request.path == "/sangin/api/broadcast") {
+        string data=sangin_feed.broadcast();
+        if(data.empty())data=sangin_learning::rematches().status();
+        if(data==R"({"phase":"idle"})") {
+            const filesystem::path path="match_webui/alpha-training.json";
+            error_code ec;
+            auto stamp=filesystem::last_write_time(path,ec);
+            if(!ec && filesystem::file_time_type::clock::now()-stamp<chrono::seconds(45)){
+                string alpha;
+                if(getline(ifstream(path),alpha) && alpha.rfind(R"({"phase":"playing",)",0)==0)
+                    data=move(alpha);
+            }
+        }
+        respond(socket,200,"application/json; charset=utf-8",data);
+    } else if (request.method == "GET" && request.path == "/sangin/api/live") {
+        string snapshot;
+        {lock_guard<mutex> lock(sangin_feed.guard);
+            snapshot=sangin_feed.snapshot;
+            if(!sangin_feed.history.empty()){
+                ostringstream out;out<<snapshot.substr(0,snapshot.size()-1);
+                writeBroadcastRates(out,sangin_feed.rates);
+                snapshot=out.str()+"}";
+            }}
+        respond(socket,200,"application/json; charset=utf-8",snapshot);
     } else if (request.method == "POST" && request.path == "/sangin/api/public/capabilities") {
         const int rapfi = static_cast<int>(gomoku::EngineVersion::Rapfi2025);
         ostringstream out;
-        out << "{\"engines\":[{\"id\":" << rapfi << ",\"name\":\"Rapfi 2025 AVX2\",\"available\":"
+        out << "{\"engines\":[{\"id\":" << rapfi << ",\"name\":\"Lumen 4 Gomoku\",\"available\":"
             << (engine_available_for_size(rapfi, 15) ? "true" : "false")
             << "}],\"maxLevel\":5}";
         respond(socket, 200, "application/json; charset=utf-8", out.str());
@@ -1024,7 +1197,11 @@ void locate_engine_runtime_root(const char* argv0) {
 
 } // namespace
 
+#ifdef GOMOKU_SHARED_SERVER
+int play_main(int argc, char** argv) {
+#else
 int main(int argc, char** argv) {
+#endif
     string host = "127.0.0.1";
     int port = 8080;
     if (!parse_args(argc, argv, host, port)) {
@@ -1038,6 +1215,8 @@ int main(int argc, char** argv) {
         return 1;
     }
     locate_engine_runtime_root(argv[0]);
+    if(public_mode) sangin_learning::rematches().start(engine_runtime_root,ai_threads);
+    if(!sangin_candidate)gomoku::prepare_sangin_gpu();
     for (int i = static_cast<int>(gomoku::EngineVersion::CarbonClassic); i < engine_count(); ++i) {
         filesystem::path runtime = gomoku::external_runtime_path(
             engine_runtime_root, static_cast<gomoku::EngineVersion>(i));
@@ -1065,6 +1244,9 @@ int main(int argc, char** argv) {
     for (addrinfo* address = addresses; address; address = address->ai_next) {
         listener_socket = socket(address->ai_family, address->ai_socktype, address->ai_protocol);
         if (listener_socket == kInvalidSocket) continue;
+#ifndef _WIN32
+        fcntl(listener_socket,F_SETFD,FD_CLOEXEC);
+#endif
         int reuse = 1;
         setsockopt(listener_socket, SOL_SOCKET, SO_REUSEADDR,
                    reinterpret_cast<const char*>(&reuse), sizeof(reuse));
@@ -1090,10 +1272,11 @@ int main(int argc, char** argv) {
             if (!running) break;
             continue;
         }
+        ++active_connections;
         thread(handle_connection, client).detach();
     }
     close_socket(listener_socket);
-    while (active_ai_workers.load() > 0) this_thread::sleep_for(chrono::milliseconds(10));
+    while (active_ai_workers.load() > 0 || active_connections.load() > 0) this_thread::sleep_for(chrono::milliseconds(10));
 #ifdef _WIN32
     WSACleanup();
 #endif

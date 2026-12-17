@@ -1,0 +1,5 @@
+dual-rapfi plies=62 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=11,3 legal=1 error=
+root-council plies=62 roots=1 complete=0 promoted=0 depth=0 floor=13 reason=agreement-deepen move=11,3 phase_ms=0
+root-council-candidate plies=62 move=11,3 scored=0 eval=0 depth=0 goal_risk=0
+adaptive plies=62 initial=11,3 eval=-52 final=11,3 eval=-171 depth=14 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+probe_case=16 prefix=62 player=1 move=11,3 depth=14 elapsed_ms=5954 source=expert-delegated legal=1 error=none

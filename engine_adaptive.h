@@ -9,6 +9,7 @@ namespace gomoku {
 
 struct AdaptiveSearchConfig {
     int base_ms=5000;
+    std::chrono::steady_clock::time_point deadline=std::chrono::steady_clock::time_point::max();
     int recheck_ms=0; // Additional search only in adverse/unstable positions.
     int alternative_ms=0;
     int primary_threads=4;
@@ -22,7 +23,24 @@ struct AdaptiveSearchConfig {
     bool rapfi_book_only=false;
     bool protect_black_draws=false;
     int council_ms=0,council_rescue_ms=0,total_threads=6;
+    std::filesystem::path proposal_program; // Optional AB engine: nominates roots, never supplies arbiter scores.
 };
+
+struct AdaptiveEngineSessions {
+    RetainedEngine classical,monte_carlo{"mcts"},proposal;
+    std::array<RetainedEngine,7> oriented;
+    std::array<RetainedEngine,3> root_judges;
+    std::array<RetainedEngine,4> rollout_judges;
+    void reset() {
+        classical.reset();monte_carlo.reset();proposal.reset();
+        for(auto& engine:oriented)engine.reset();
+        for(auto& engine:root_judges)engine.reset();
+        for(auto& engine:rollout_judges)engine.reset();
+    }
+};
+inline AdaptiveEngineSessions& adaptive_engine_sessions() {
+    static AdaptiveEngineSessions sessions;return sessions;
+}
 
 inline bool adjust_experience_search(AnalyzedMove& result,
         const std::vector<ExperienceChoice>& experience,
@@ -56,9 +74,19 @@ inline EnsembleStats choose_adaptive_move(
         AdaptiveSearchConfig config,const std::atomic<bool>* cancel=nullptr) {
     EnsembleStats stats;
     if(config.legacy_experience){config.mcts=false;config.prefer_nonloss=true;}
+    std::error_code proposal_error;
+    const bool dual=!config.mcts&&config.total_threads>=2&&!config.proposal_program.empty()&&
+        std::filesystem::is_regular_file(config.proposal_program,proposal_error);
+    // Make room for a full common search, without adding time to the move.
+    if(dual&&config.council_ms<=0)config.council_ms=std::min(4000,config.base_ms*55/100);
     const bool book_only=config.rapfi_book_only&&config.opponent==EngineVersion::Rapfi2025;
     const bool council=config.council_ms>0;
     const auto started=std::chrono::steady_clock::now();
+    config.deadline=std::min(config.deadline,started+std::chrono::milliseconds(9800));
+    auto clock_remaining=[&] {return std::max(0,static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(
+        config.deadline-std::chrono::steady_clock::now()).count()));};
+    auto bounded=[&](int ms) {return std::min(config.deadline,
+        std::chrono::steady_clock::now()+std::chrono::milliseconds(ms));};
     auto finish=[&](Move move,EnsembleSource source) {
         stats.move=move;stats.source=source;
         stats.total_ms=static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -71,12 +99,12 @@ inline EnsembleStats choose_adaptive_move(
     if (is_legal_move(board,size,player,tactical)) return finish(tactical,EnsembleSource::LocalTactics);
     int local[kMaxBoard][kMaxBoard];std::memcpy(local,board,sizeof(local));
     int nodes=22000;Move proven{-1,-1};
-    const auto proof_deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(500);
+    const auto proof_deadline=bounded(500);
     if (forced_four_search(local,size,player,16,nodes,&proven,&proof_deadline,cancel) && is_legal_move(board,size,player,proven)) {
         stats.local_proved_win=true;return finish(proven,EnsembleSource::LocalVcf);
     }
     if(opponent_has_unavoidable_vcf_setup(board,size,player,
-        std::chrono::steady_clock::now()+std::chrono::milliseconds(500),16,1200,&proven,10,2)) {
+        bounded(500),16,1200,&proven,10,2)) {
         stats.local_proved_win=true;return finish(proven,EnsembleSource::LocalTactics);
     }
 
@@ -104,8 +132,8 @@ inline EnsembleStats choose_adaptive_move(
            }))&&
            is_legal_move(board,size,player,remembered.move)&&
            !detail::loses_to_endgame_trap(board,size,player,remembered.move)&&
-           !detail::loses_to_vcf(board,size,player,remembered.move,6000)&&
-           !detail::loses_to_vct(board,size,player,remembered.move,350)) {
+           !detail::loses_to_vcf(board,size,player,remembered.move,6000,config.deadline)&&
+           !detail::loses_to_vct(board,size,player,remembered.move,350,config.deadline)) {
             bool hole_risk=false;
             if(council&&player==1) {
                 int after[kMaxBoard][kMaxBoard];std::memcpy(after,board,sizeof(after));
@@ -127,9 +155,12 @@ inline EnsembleStats choose_adaptive_move(
     request.player=player;request.level=level;request.board_size=size;
     request.turn_time_ms=config.base_ms;request.threads=config.primary_threads;
     request.program=external_runtime_path(runtime,request.version);request.cancel=cancel;
+    request.deadline=std::min(config.deadline,started+std::chrono::milliseconds(config.base_ms));
+    request.turn_time_ms=std::max(1,std::min(request.turn_time_ms,static_cast<int>(
+        std::chrono::duration_cast<std::chrono::milliseconds>(request.deadline-std::chrono::steady_clock::now()).count())));
     if(const char* program=std::getenv("GOMOKU_PRIMARY_PROGRAM"))request.program=program;
     request.prefer_nonloss=config.prefer_nonloss;
-    const bool alpha_available=std::filesystem::is_regular_file(external_runtime_path(runtime,EngineVersion::AlphaGomoku2026));
+    const bool alpha_available=config.total_threads>=(dual?3:2)&&std::filesystem::is_regular_file(external_runtime_path(runtime,EngineVersion::AlphaGomoku2026));
     const auto allocation=council_allocation(config.total_threads,alpha_available);
     if(council) {
         const int remaining=std::max(100,config.base_ms-static_cast<int>(
@@ -137,23 +168,29 @@ inline EnsembleStats choose_adaptive_move(
         const auto timing=council_time_budget(remaining,config.council_ms);
         request.turn_time_ms=timing.proposal_ms;
         request.threads=allocation.primary;
+        request.deadline=std::min(request.deadline,bounded(timing.proposal_ms));
     }
+    if(!council)request.threads=std::max(1,config.total_threads-(alpha_available?1:0)-
+        (config.mcts&&allocation.diversity>0?1:0));
     // A shared owner is necessary because UI worker threads change each turn.
     // RetainedEngine serializes its process; a divergent/new history resets it.
-    static RetainedEngine classical;
-    static RetainedEngine monte_carlo("mcts");
+    auto& sessions=adaptive_engine_sessions();
+    auto& classical=sessions.classical;auto& monte_carlo=sessions.monte_carlo;
     RetainedEngine& primary=config.mcts?monte_carlo:classical;
     AnalyzedMove classical_proposal;
     AnalyzedMove diversity_proposal;
     std::thread classical_worker;
-    if(config.mcts&&(!council||allocation.diversity>0)) {
+    if(config.mcts&&allocation.diversity>0) {
         ExternalEngineRequest classical_request=request;classical_request.threads=1;
         ++stats.experts_launched;
         classical_worker=std::thread([&,classical_request]{classical_proposal=classical.think(classical_request);});
     } else if(council&&!config.mcts&&allocation.diversity>0&&std::filesystem::is_regular_file(request.program)) {
         ExternalEngineRequest diverse_request=request;diverse_request.threads=1;
+        if(dual)diverse_request.program=std::filesystem::absolute(config.proposal_program);
         ++stats.experts_launched;
-        classical_worker=std::thread([&,diverse_request]{diversity_proposal=monte_carlo.think(diverse_request);});
+        classical_worker=std::thread([&,diverse_request]{
+            diversity_proposal=dual?sessions.proposal.think(diverse_request):monte_carlo.think(diverse_request);
+        });
     }
     ExternalEngineRequest alpha=request;
     alpha.version=EngineVersion::AlphaGomoku2026;alpha.threads=1;
@@ -169,7 +206,7 @@ inline EnsembleStats choose_adaptive_move(
     AnalyzedMove result;
     if(config.symmetry_workers>1&&!config.mcts&&!council) {
         const int count=std::min({8,config.symmetry_workers,config.primary_threads});
-        static std::array<RetainedEngine,7> oriented;
+        auto& oriented=sessions.oriented;
         std::vector<AnalyzedMove> proposals(count);
         std::vector<std::thread> workers;
         for(int symmetry=0;symmetry<count;++symmetry)workers.emplace_back([&,symmetry] {
@@ -245,8 +282,8 @@ inline EnsembleStats choose_adaptive_move(
         nominate(config.mcts?classical_proposal.move:diversity_proposal.move);nominate(alpha_move);
         std::vector<int> risks;
         if(player==1) {
-            const auto risk_deadline=std::min(started+std::chrono::milliseconds(config.base_ms),
-                std::chrono::steady_clock::now()+std::chrono::milliseconds(100));
+            const auto risk_deadline=std::min(config.deadline,std::min(started+std::chrono::milliseconds(config.base_ms),
+                std::chrono::steady_clock::now()+std::chrono::milliseconds(100)));
             for(Move move:roots)risks.push_back(council_black_risk(board,size,move,risk_deadline));
             if(!risks.empty()&&risks.front()>0&&std::none_of(risks.begin(),risks.end(),[](int risk){return risk==0;})&&
                !has_black_overline_hole(board,size)) {
@@ -272,9 +309,10 @@ inline EnsembleStats choose_adaptive_move(
         stats.council_roots=static_cast<int>(roots.size());
         CouncilDecision decision;decision.move=baseline.move;decision.reason="budget";
         AnalyzedMove assessed;
-        if(!roots.empty()&&remaining>=50) {
+        if(!roots.empty()&&remaining>=50&&(!dual||roots.size()>1)) {
             ExternalEngineRequest common=request;
             common.turn_time_ms=std::min(config.council_ms,remaining);common.threads=allocation.arbiter;
+            common.deadline=bounded(common.turn_time_ms);
             const auto phase_started=std::chrono::steady_clock::now();
             assessed=classical.think(common,roots,static_cast<int>(roots.size()));
             stats.council_ms=static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -291,7 +329,8 @@ inline EnsembleStats choose_adaptive_move(
                 if(std::getenv("GOMOKU_BENCH_TRACE"))
                     std::fprintf(stderr,"root-council-deepen plies=%zu requested_ms=%d previous_depth=%d floor=%d\n",
                         history.size(),config.council_rescue_ms,assessed.completed_depth,reference_depth);
-                common.turn_time_ms=config.council_rescue_ms;
+                common.turn_time_ms=std::min(config.council_rescue_ms,clock_remaining());
+                common.deadline=bounded(common.turn_time_ms);
                 const auto rescue_started=std::chrono::steady_clock::now();
                 assessed=classical.think(common,roots,static_cast<int>(roots.size()));
                 stats.council_rescue_ms=static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -299,6 +338,15 @@ inline EnsembleStats choose_adaptive_move(
                 stats.council_ms+=stats.council_rescue_ms;
                 decision=council_select(baseline,assessed,roots,board,size,player,reference_depth,20,risks);
             }
+        }
+        if(dual&&roots.size()==1&&remaining>=50&&!(baseline.has_score&&baseline.mate&&baseline.score>0)&&!(cancel&&cancel->load())) {
+            // All legal proposals agree. Spend the unused arbitration slice on
+            // the retained primary, rather than validating one root in MultiPV.
+            ExternalEngineRequest deepen=request;deepen.threads=allocation.arbiter;
+            deepen.turn_time_ms=remaining;deepen.deadline=bounded(remaining);
+            const auto continued=classical.think(deepen);
+            if(continued.error.empty()&&is_legal_move(board,size,player,continued.move))baseline=continued;
+            decision.move=baseline.move;decision.reason="agreement-deepen";
         }
         if(is_legal_move(board,size,player,baseline.move))result=baseline;
         if(decision.complete) {
@@ -308,6 +356,11 @@ inline EnsembleStats choose_adaptive_move(
             if(decision.promoted)council_book=false;
         }
         if(std::getenv("GOMOKU_BENCH_TRACE")) {
+            if(dual)std::fprintf(stderr,
+                "dual-rapfi plies=%zu primary_workers=%d proposer_workers=%d alpha_workers=%d arbiter_workers=%d proposal=%d,%d legal=%d error=%s\n",
+                history.size(),allocation.primary,allocation.diversity,allocation.alpha,allocation.arbiter,
+                diversity_proposal.move.r,diversity_proposal.move.c,
+                is_legal_move(board,size,player,diversity_proposal.move),diversity_proposal.error.c_str());
             std::fprintf(stderr,"root-council plies=%zu roots=%zu complete=%d promoted=%d depth=%d floor=%d reason=%s move=%d,%d phase_ms=%d\n",
                 history.size(),roots.size(),decision.complete,decision.promoted,decision.depth,reference_depth,
                 decision.reason,result.move.r,result.move.c,stats.council_ms);
@@ -323,7 +376,7 @@ inline EnsembleStats choose_adaptive_move(
         }
     }
     if (!council&&config.recheck_ms>0 && result.has_score && result.score < -100 && !(cancel&&cancel->load())) {
-        request.turn_time_ms=config.recheck_ms;
+        request.turn_time_ms=std::min(config.recheck_ms,clock_remaining());request.deadline=bounded(request.turn_time_ms);
         const auto deeper=primary.think(request);
         if (is_legal_move(board,size,player,deeper.move)) result=deeper;
     }
@@ -341,13 +394,15 @@ inline EnsembleStats choose_adaptive_move(
             return a.score>b.score;
         });
         for(const auto& candidate:candidates){if(choices.size()>=3)break;add(candidate.move);}
-        static std::array<RetainedEngine,3> root_judges;
+        if(choices.size()>static_cast<size_t>(config.total_threads))choices.resize(config.total_threads);
+        auto& root_judges=sessions.root_judges;
         std::vector<AnalyzedMove> evaluations(choices.size());
         std::vector<std::thread> workers;
         for(size_t i=0;i<choices.size();++i)workers.emplace_back([&,i] {
             ExternalEngineRequest judge=request;
             judge.turn_time_ms=config.judge_ms;
-            judge.threads=std::max(1,config.primary_threads/2);
+            judge.threads=std::max(1,config.total_threads/static_cast<int>(choices.size()));
+            judge.deadline=bounded(config.judge_ms);
             evaluations[i]=root_judges[i].think(judge,{choices[i]});
         });
         for(auto& worker:workers)worker.join();
@@ -363,7 +418,7 @@ inline EnsembleStats choose_adaptive_move(
     }
     if (!council&&config.alternative_ms>0 && alpha_legal && result.has_score && result.score<0 &&
         (alpha_move.r!=result.move.r || alpha_move.c!=result.move.c) && !(cancel&&cancel->load())) {
-        request.turn_time_ms=config.alternative_ms;
+        request.turn_time_ms=std::min(config.alternative_ms,clock_remaining());request.deadline=bounded(request.turn_time_ms);
         const auto alternative=primary.think(request,{alpha_move});
         if (alternative.has_score && alternative.depth>=result.depth &&
             alternative.score > result.score+40 && is_legal_move(board,size,player,alternative.move)) {
@@ -387,15 +442,17 @@ inline EnsembleStats choose_adaptive_move(
             if(line.depth>=result.depth-3)add(line.move);
         }
         if(alpha_legal && candidates.size()<4)add(alpha_move);
+        if(candidates.size()>static_cast<size_t>(config.total_threads))candidates.resize(config.total_threads);
         struct Outcome {bool known=false;int score=0;Move reply{-1,-1};};
         std::vector<Outcome> outcomes(candidates.size());
-        static std::array<RetainedEngine,4> judges;
+        auto& judges=sessions.rollout_judges;
         std::vector<std::thread> workers;
         for(size_t index=0;index<candidates.size();++index) workers.emplace_back([&,index] {
             ExternalEngineRequest model=request;
             model.version=config.opponent>=EngineVersion::CarbonClassic?config.opponent:EngineVersion::Rapfi2025;
             model.program=external_runtime_path(runtime,model.version);
-            model.player=3-player;model.threads=1;model.turn_time_ms=5000;
+            model.player=3-player;model.threads=1;model.turn_time_ms=std::min(5000,clock_remaining());
+            model.deadline=bounded(model.turn_time_ms);
             model.referee_accept_black_foul=true;
             model.prefer_nonloss=false;
             model.moves.push_back(candidates[index]);
@@ -416,7 +473,9 @@ inline EnsembleStats choose_adaptive_move(
             }
             ExternalEngineRequest judge=request;
             judge.moves=model.moves;judge.moves.push_back(reply);
-            judge.turn_time_ms=config.rollout_ms;
+            judge.turn_time_ms=std::min(config.rollout_ms,clock_remaining());
+            judge.threads=std::max(1,config.total_threads/static_cast<int>(candidates.size()));
+            judge.deadline=bounded(judge.turn_time_ms);
             const auto assessed=judges[index].think(judge);
             if(assessed.has_score&&is_legal_move(after,size,player,assessed.move)) {
                 outcomes[index].known=true;outcomes[index].score=assessed.score;
@@ -437,9 +496,9 @@ inline EnsembleStats choose_adaptive_move(
     const Move opening_stone=player==2&&history.size()==1?history.front():Move{-1,-1};
     const bool experience_adjusted=!council&&!book_only&&!config.legacy_experience&&adjust_experience_search(result,experience,board,size,player,config.mcts,opening_stone);
     if (std::getenv("GOMOKU_BENCH_TRACE")) {
-        std::fprintf(stderr,"adaptive plies=%zu initial=%d,%d eval=%d final=%d,%d eval=%d depth=%d scored=%d alternate=%d learned=%d error=%s\n",
+        std::fprintf(stderr,"adaptive plies=%zu initial=%d,%d eval=%d final=%d,%d eval=%d depth=%d scored=%d alternate=%d learned=%d deadline_fallback=%d error=%s\n",
             history.size(),initial.r,initial.c,initial_score,result.move.r,result.move.c,
-            result.score,result.depth,result.has_score,alternate_promoted,experience_adjusted,result.error.c_str());
+            result.score,result.depth,result.has_score,alternate_promoted,experience_adjusted,result.deadline_fallback,result.error.c_str());
         std::fflush(stderr);
     }
     if (cancel&&cancel->load()) return finish({-1,-1},EnsembleSource::LocalSearch);
@@ -456,8 +515,8 @@ inline EnsembleStats choose_adaptive_move(
         // A proven losing move can be replaced; an unproved opinion cannot.
         auto losing=[&](Move move) {
             return detail::loses_to_endgame_trap(board,size,player,move)||
-                   detail::loses_to_vcf(board,size,player,move,6000)||
-                   detail::loses_to_vct(board,size,player,move,350);
+                   detail::loses_to_vcf(board,size,player,move,6000,config.deadline)||
+                   detail::loses_to_vct(board,size,player,move,350,config.deadline);
         };
         if(losing(result.move)) {
             std::vector<Move> alternatives;
@@ -466,6 +525,7 @@ inline EnsembleStats choose_adaptive_move(
             auto defense=ranked_candidates(board,size,player,12,nullptr);
             for(const auto& item:defense)alternatives.push_back(item.second);
             for(Move move:alternatives) {
+                if(clock_remaining()<=0)break;
                 if(move.r==result.move.r&&move.c==result.move.c)continue;
                 if(!losing(move)) {
                     if(std::getenv("GOMOKU_BENCH_TRACE"))
@@ -481,7 +541,9 @@ inline EnsembleStats choose_adaptive_move(
     }
     if (alpha_legal) return finish(alpha_move,EnsembleSource::ExpertDelegated);
     OpponentStyle style=analyze_opponent_style(size,history,3-player);
-    Move fallback=choose_ai_move(board,size,player,level,&style,config.primary_threads,{-1,-1},cancel);
+    if(clock_remaining()<=1000)return finish(first_legal_move(board,size,player),EnsembleSource::LocalSearch);
+    Move fallback=choose_ai_move(board,size,player,level,&style,config.total_threads,{-1,-1},cancel,
+        nullptr,std::min(config.base_ms,clock_remaining()-1000));
     return finish(fallback,EnsembleSource::LocalSearch);
 }
 } // namespace gomoku

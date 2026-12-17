@@ -1,0 +1,2 @@
+adaptive plies=13 initial=3,2 eval=-29968 final=3,2 eval=-29968 depth=33 scored=1 alternate=0 learned=0 error=
+probe_case=9 prefix=13 player=2 move=3,2 depth=33 elapsed_ms=9313 source=expert-delegated legal=1 error=none

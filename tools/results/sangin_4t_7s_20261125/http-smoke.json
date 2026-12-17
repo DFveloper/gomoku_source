@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "turn_ms": 7000,
+  "first_ms": 6294,
+  "second_ms": 6102,
+  "first_move": [
+    6,
+    6
+  ],
+  "second_move": [
+    7,
+    8
+  ],
+  "clean_shutdown": true
+}

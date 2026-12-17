@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko" data-profile="sangin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a5232">
+<title>SANGIN Gomoku · 실시간 중계</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="sangin.css">
+<link rel="stylesheet" href="live.css">
+<script defer src="trace.js"></script>
+<script defer src="live.js"></script>
+</head>
+<body>
+<main class="app" id="main">
+<section class="board-shell">
+<div class="surface"><canvas id="board" role="img" aria-label="실시간 렌주 대국판"></canvas><canvas id="searchLayer" aria-hidden="true"></canvas></div>
+</section>
+<aside class="panel">
+<header>
+<p class="eyebrow">15×15 · RENJU <span id="connection">연결 중</span></p>
+<h1>SANGIN Gomoku</h1>
+</header>
+<section class="status-card" aria-live="polite">
+<div><span class="status" id="status"></span><span class="status" id="dots" aria-hidden="true" hidden>.</span><span class="spinner" id="spinner" hidden></span></div>
+<span class="moves" id="moves"></span>
+</section>
+<section aria-label="흑백 추정 승률">
+<div class="roles"><span><i class="stone black"></i><b id="player">도전자 · 흑</b></span><span>Lumen 4 Gomoku · 백<i class="stone white"></i></span></div>
+<div class="odds"><span id="black"></span><span id="white"></span></div>
+<div class="split"><div id="fill"></div></div>
+<div class="legend">흑 추정 승률<span id="change"></span></div>
+<canvas id="graph" aria-label="흑 승률 그래프"></canvas>
+<div class="ticks"><span id="start"></span><span id="end"></span></div>
+</section>
+<div class="recent">최근 착수<div id="history"></div></div>
+</aside>
+</main>
+</body></html>

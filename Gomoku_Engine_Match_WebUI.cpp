@@ -19,6 +19,8 @@
 #include "gomoku_core.h"
 #include "engine_strength.h"
 #include "public_mode_common.h"
+#include "shared_inference.h"
+#include "rematch_archive.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -28,6 +30,7 @@ using Socket = SOCKET;
 constexpr Socket kInvalidSocket = INVALID_SOCKET;
 #else
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <poll.h>
@@ -228,6 +231,7 @@ pair<int, string> public_match_move_response(const string& body) {
         white_level < 1 || white_level > 5)
         return {400, "{\"error\":\"invalid browser match state\"}"};
 
+    gomoku::InferenceSlot slot;
     const int player = moves.size() % 2 == 0 ? 1 : 2;
     const int engine = player == 1 ? black_engine : white_engine;
     const int opponent_engine = player == 1 ? white_engine : black_engine;
@@ -248,6 +252,7 @@ pair<int, string> public_match_move_response(const string& body) {
         gomoku::ExternalEngineRequest request;
         request.version = static_cast<gomoku::EngineVersion>(engine);
         request.moves = moves;
+        request.threads = max(1,search_threads);
         request.player = player;
         request.level = level;
         request.board_size = kBoardSize;
@@ -579,7 +584,7 @@ string mime_type(const filesystem::path& path) {
 bool serve_file(Socket socket, const string& request_path) {
     string name = request_path == "/" ? "index.html" : request_path.substr(1);
     if (name.find("..") != string::npos || name.find('\\') != string::npos) return false;
-    filesystem::path path = name == "og.png" ? common_web_root / name : match_web_root / name;
+    filesystem::path path = (name == "og.png" || name == "trace.js") ? common_web_root / name : match_web_root / name;
     ifstream input(path, ios::binary);
     if (!input) return false;
     string body((istreambuf_iterator<char>(input)), istreambuf_iterator<char>());
@@ -602,6 +607,22 @@ bool serve_file(Socket socket, const string& request_path) {
 void handle_connection(Socket socket) {
     Request request;
     if (!read_request(socket, request)) { close_socket(socket); return; }
+    const string history="/api/public/match/history";
+    if(public_mode && request.method=="GET" &&
+       (request.path==history || request.path.rfind(history+"/",0)==0)){
+        static sangin_learning::ReplayArchive archive;
+        try {
+            string data=archive.get(request.path==history?"":request.path.substr(history.size()+1));
+            respond(socket,data.empty()?404:200,"application/json; charset=utf-8",data.empty()?"null":data);
+        } catch(const filesystem::filesystem_error&) {
+            respond(socket,503,"application/json; charset=utf-8","null");
+        }
+        close_socket(socket);return;
+    }
+    if(public_mode && request.method=="GET" && request.path=="/api/public/match/rematch"){
+        respond(socket,200,"application/json; charset=utf-8",sangin_learning::rematches().status());
+        close_socket(socket);return;
+    }
     if (public_mode && request.method == "POST" && request.path == "/api/public/match/capabilities") {
         respond(socket, 200, "application/json; charset=utf-8", public_capabilities_json());
     } else if (public_mode && request.method == "POST" && request.path == "/api/public/match/opening") {
@@ -772,7 +793,11 @@ filesystem::path locate_root(const char* argv0, const string& folder) {
 
 } // namespace
 
+#ifdef GOMOKU_SHARED_SERVER
+int match_main(int argc, char** argv) {
+#else
 int main(int argc, char** argv) {
+#endif
     string host = "127.0.0.1";
     int port = 8081;
     if (!parse_args(argc, argv, host, port)) { usage(argv[0]); return 2; }
@@ -803,6 +828,9 @@ int main(int argc, char** argv) {
     for (addrinfo* address = addresses; address; address = address->ai_next) {
         listener_socket = socket(address->ai_family, address->ai_socktype, address->ai_protocol);
         if (listener_socket == kInvalidSocket) continue;
+#ifndef _WIN32
+        fcntl(listener_socket,F_SETFD,FD_CLOEXEC);
+#endif
         int reuse = 1;
         setsockopt(listener_socket, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
         if (bind(listener_socket, address->ai_addr, static_cast<int>(address->ai_addrlen)) == 0 &&

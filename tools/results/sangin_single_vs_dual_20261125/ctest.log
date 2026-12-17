@@ -1,0 +1,9 @@
+Test project /mnt/openwebui/gomoku/build/linux-4t
+    Start 14: gomoku_star_acceptance_runner
+1/2 Test #14: gomoku_star_acceptance_runner ......   Passed   25.76 sec
+    Start 15: gomoku_sangin_matched_comparison
+2/2 Test #15: gomoku_sangin_matched_comparison ...   Passed    0.19 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  25.95 sec

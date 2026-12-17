@@ -1,0 +1,53 @@
+--- a/search/searchoutput.cpp
++++ b/search/searchoutput.cpp
+@@ -17,6 +17,8 @@
+  */
+ 
+ #include "searchoutput.h"
++#include "../eval/evaluator.h"
++#include <sstream>
+ 
+ #include "../config.h"
+ #include "../core/iohelper.h"
+@@ -35,6 +37,23 @@
+ 
+ void SearchPrinter::printSearchStarts(SearchThread &th, const TimeControl &tc)
+ {
++    // Spectator data only. Use the side-to-move NNUE policy before tree search.
++    if ((th.options().infoMode & SearchOptions::INFO_REALTIME) && th.evaluator
++        && !th.engine.ctx.inPonder) {
++        const int n = th.board->size();
++        Evaluation::PolicyBuffer policy(n);
++        FOR_EVERY_EMPTY_POS(th.board.get(), pos) {
++            if (th.board->sideToMove() != BLACK || !th.board->checkForbiddenPoint(pos))
++                policy.setComputeFlag(pos);
++        }
++        th.evaluator->evaluatePolicy(*th.board, policy);
++        policy.applySoftmax();
++        std::ostringstream values;
++        for (int i = 0; i < n*n; ++i)
++            if (policy.getComputeFlag(i))
++                values << ' ' << i << ':' << policy(i);
++        MESSAGEL("REALTIME POLICY" << values.str());
++    }
+     if (Config::GeneralCfg.messageMode == MsgMode::NORMAL) {
+         if (th.options().timeLimit && !th.engine.ctx.inPonder) {
+             MESSAGEL("OptiTime " << timeText(tc.optimum()) << " | MaxTime "
+@@ -49,7 +68,7 @@
+                                       int                rootDepth,
+                                       Pos                move)
+ {
+-    if (showRealtimeInLoop(th, tc, rootDepth) && !SearchCfg.aspirationWindow && pvIdx == 0
++    if (showRealtimeInLoop(th, tc, rootDepth) && pvIdx == 0
+         && !th.engine.ctx.inPonder.load(std::memory_order_relaxed))
+         REALTIME("POS", move, th.board->size());
+ }
+@@ -60,7 +79,7 @@
+                                      int                rootDepth,
+                                      Pos                move)
+ {
+-    if (showRealtimeInLoop(th, tc, rootDepth) && !SearchCfg.aspirationWindow && pvIdx == 0
++    if (showRealtimeInLoop(th, tc, rootDepth) && pvIdx == 0
+         && !th.engine.ctx.inPonder.load(std::memory_order_relaxed))
+         REALTIME("DONE", move, th.board->size());
+ }

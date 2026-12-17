@@ -1,0 +1,90 @@
+ply=2 player=2 engine=5 move=5,9 elapsed_ms=6521 error=none
+adaptive plies=2 initial=4,9 eval=-29 final=4,9 eval=-29 depth=16 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=3 player=1 engine=2 move=4,9 elapsed_ms=5998 error=none
+ply=4 player=2 engine=5 move=5,8 elapsed_ms=6543 error=none
+adaptive plies=4 initial=5,7 eval=-12 final=5,7 eval=-12 depth=19 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=5 player=1 engine=2 move=5,7 elapsed_ms=6005 error=none
+ply=6 player=2 engine=5 move=4,7 elapsed_ms=6548 error=none
+adaptive plies=6 initial=6,9 eval=-29 final=6,9 eval=-29 depth=21 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=7 player=1 engine=2 move=6,9 elapsed_ms=5973 error=none
+ply=8 player=2 engine=5 move=3,8 elapsed_ms=6543 error=none
+adaptive plies=8 initial=6,8 eval=-53 final=6,8 eval=-53 depth=20 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=9 player=1 engine=2 move=6,8 elapsed_ms=6028 error=none
+ply=10 player=2 engine=5 move=6,10 elapsed_ms=6558 error=none
+adaptive plies=10 initial=4,8 eval=-106 final=4,8 eval=-106 depth=22 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=11 player=1 engine=2 move=4,8 elapsed_ms=6007 error=none
+ply=12 player=2 engine=5 move=6,6 elapsed_ms=6540 error=none
+adaptive plies=12 initial=2,10 eval=3 final=2,10 eval=3 depth=22 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=13 player=1 engine=2 move=2,10 elapsed_ms=6017 error=none
+ply=14 player=2 engine=5 move=4,11 elapsed_ms=6555 error=none
+adaptive plies=14 initial=7,9 eval=-248 final=7,9 eval=-248 depth=19 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=15 player=1 engine=2 move=7,9 elapsed_ms=6008 error=none
+ply=16 player=2 engine=5 move=4,6 elapsed_ms=5687 error=none
+adaptive plies=16 initial=4,12 eval=-131 final=4,12 eval=-131 depth=19 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=17 player=1 engine=2 move=4,12 elapsed_ms=6024 error=none
+ply=18 player=2 engine=5 move=5,13 elapsed_ms=6572 error=none
+adaptive plies=18 initial=1,10 eval=203 final=1,10 eval=203 depth=19 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=19 player=1 engine=2 move=1,10 elapsed_ms=6010 error=none
+ply=20 player=2 engine=5 move=1,11 elapsed_ms=6539 error=none
+adaptive plies=20 initial=3,10 eval=436 final=3,10 eval=436 depth=20 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=21 player=1 engine=2 move=3,10 elapsed_ms=5992 error=none
+ply=22 player=2 engine=5 move=0,10 elapsed_ms=6545 error=none
+adaptive plies=22 initial=3,12 eval=843 final=3,12 eval=843 depth=22 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=23 player=1 engine=2 move=3,12 elapsed_ms=6010 error=none
+ply=24 player=2 engine=5 move=3,13 elapsed_ms=3255 error=none
+adaptive plies=24 initial=4,13 eval=1500 final=4,13 eval=1500 depth=20 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=25 player=1 engine=2 move=4,13 elapsed_ms=6015 error=none
+ply=26 player=2 engine=5 move=2,11 elapsed_ms=6541 error=none
+adaptive plies=26 initial=5,10 eval=29929 final=5,10 eval=29929 depth=28 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=27 player=1 engine=2 move=5,10 elapsed_ms=6025 error=none
+ply=28 player=2 engine=5 move=4,10 elapsed_ms=1215 error=none
+adaptive plies=28 initial=7,12 eval=29931 final=7,12 eval=29931 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=29 player=1 engine=2 move=7,12 elapsed_ms=6042 error=none
+ply=30 player=2 engine=5 move=7,10 elapsed_ms=6555 error=none
+adaptive plies=30 initial=10,9 eval=29943 final=10,9 eval=29943 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=31 player=1 engine=2 move=10,9 elapsed_ms=6009 error=none
+ply=32 player=2 engine=5 move=8,9 elapsed_ms=6565 error=none
+adaptive plies=32 initial=9,10 eval=29947 final=9,10 eval=29947 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=33 player=1 engine=2 move=9,10 elapsed_ms=6041 error=none
+ply=34 player=2 engine=5 move=8,11 elapsed_ms=6530 error=none
+adaptive plies=34 initial=9,8 eval=29961 final=9,8 eval=29961 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=35 player=1 engine=2 move=9,8 elapsed_ms=6069 error=none
+ply=36 player=2 engine=5 move=9,11 elapsed_ms=6542 error=none
+adaptive plies=36 initial=6,12 eval=29963 final=6,12 eval=29963 depth=28 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=37 player=1 engine=2 move=6,12 elapsed_ms=6002 error=none
+ply=38 player=2 engine=5 move=5,12 elapsed_ms=1170 error=none
+adaptive plies=38 initial=10,8 eval=29965 final=10,8 eval=29965 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=39 player=1 engine=2 move=10,8 elapsed_ms=6140 error=none
+ply=40 player=2 engine=5 move=4,14 elapsed_ms=6517 error=none
+ply=41 player=1 engine=2 move=2,12 elapsed_ms=0 error=none
+ply=42 player=2 engine=5 move=7,6 elapsed_ms=6530 error=none
+adaptive plies=42 initial=8,8 eval=29971 final=8,8 eval=29971 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=43 player=1 engine=2 move=8,8 elapsed_ms=6034 error=none
+ply=44 player=2 engine=5 move=7,8 elapsed_ms=1681 error=none
+adaptive plies=44 initial=5,6 eval=29973 final=5,6 eval=29973 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=45 player=1 engine=2 move=5,6 elapsed_ms=6018 error=none
+ply=46 player=2 engine=5 move=10,11 elapsed_ms=6561 error=none
+adaptive plies=46 initial=7,11 eval=29983 final=7,11 eval=29983 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=47 player=1 engine=2 move=7,11 elapsed_ms=5982 error=none
+ply=48 player=2 engine=5 move=10,6 elapsed_ms=3220 error=none
+adaptive plies=48 initial=9,9 eval=29985 final=9,9 eval=29985 depth=27 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=49 player=1 engine=2 move=9,9 elapsed_ms=5533 error=none
+ply=50 player=2 engine=5 move=8,10 elapsed_ms=1275 error=none
+adaptive plies=50 initial=8,13 eval=29987 final=8,13 eval=29987 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=51 player=1 engine=2 move=8,13 elapsed_ms=2653 error=none
+ply=52 player=2 engine=5 move=6,11 elapsed_ms=1230 error=none
+adaptive plies=52 initial=9,6 eval=29989 final=9,6 eval=29989 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=53 player=1 engine=2 move=9,6 elapsed_ms=2013 error=none
+ply=54 player=2 engine=5 move=9,7 elapsed_ms=1187 error=none
+adaptive plies=54 initial=11,10 eval=29991 final=11,10 eval=29991 depth=26 scored=1 alternate=0 learned=0 deadline_fallback=0 error=
+ply=55 player=1 engine=2 move=11,10 elapsed_ms=1968 error=none
+ply=56 player=2 engine=5 move=8,7 elapsed_ms=1107 error=none
+ply=57 player=1 engine=2 move=11,11 elapsed_ms=503 error=none
+ply=58 player=2 engine=5 move=7,7 elapsed_ms=1195 error=none
+ply=59 player=1 engine=2 move=11,8 elapsed_ms=0 error=none
+ply=60 player=2 engine=5 move=12,8 elapsed_ms=1242 error=none
+ply=61 player=1 engine=2 move=11,9 elapsed_ms=0 error=none
+ply=62 player=2 engine=5 move=11,7 elapsed_ms=1305 error=none
+ply=63 player=1 engine=2 move=11,12 elapsed_ms=0 error=none
+star_case=4 opponent=5 start=3,11 lumen=black winner=1 plies=63 lumen_avg_ms=4681 lumen_max_ms=6140 opponent_avg_ms=4599 opponent_max_ms=6572 termination=normal status=PASS error=none
+moves=3,11 5,9 4,9 5,8 5,7 4,7 6,9 3,8 6,8 6,10 4,8 6,6 2,10 4,11 7,9 4,6 4,12 5,13 1,10 1,11 3,10 0,10 3,12 3,13 4,13 2,11 5,10 4,10 7,12 7,10 10,9 8,9 9,10 8,11 9,8 9,11 6,12 5,12 10,8 4,14 2,12 7,6 8,8 7,8 5,6 10,11 7,11 10,6 9,9 8,10 8,13 6,11 9,6 9,7 11,10 8,7 11,11 7,7 11,8 12,8 11,9 11,7 11,12

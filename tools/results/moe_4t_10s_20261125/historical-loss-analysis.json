@@ -1,0 +1,107 @@
+[
+  {
+    "game": "rapfi_03",
+    "first_negative": [
+      1,
+      -137,
+      -128,
+      14
+    ],
+    "first_negative_mate": [
+      5,
+      -407,
+      -29946,
+      25
+    ],
+    "council_reasons": {
+      "shallow": 1,
+      "keep-primary": 13,
+      "common-search": 0,
+      "incomplete-roots": 0
+    }
+  },
+  {
+    "game": "rapfi_04",
+    "first_negative": [
+      36,
+      -92,
+      -131,
+      18
+    ],
+    "first_negative_mate": [
+      60,
+      -29960,
+      -29956,
+      25
+    ],
+    "council_reasons": {
+      "shallow": 11,
+      "keep-primary": 20,
+      "common-search": 4,
+      "incomplete-roots": 0
+    }
+  },
+  {
+    "game": "rapfi_07",
+    "first_negative": [
+      3,
+      -219,
+      -278,
+      20
+    ],
+    "first_negative_mate": [
+      21,
+      -565,
+      -29972,
+      27
+    ],
+    "council_reasons": {
+      "shallow": 4,
+      "keep-primary": 9,
+      "common-search": 2,
+      "incomplete-roots": 0
+    }
+  },
+  {
+    "game": "rapfi_09",
+    "first_negative": [
+      1,
+      -272,
+      -226,
+      13
+    ],
+    "first_negative_mate": [
+      15,
+      -389,
+      -29968,
+      26
+    ],
+    "council_reasons": {
+      "shallow": 6,
+      "keep-primary": 8,
+      "common-search": 0,
+      "incomplete-roots": 1
+    }
+  },
+  {
+    "game": "alpha_03",
+    "first_negative": [
+      3,
+      -275,
+      -275,
+      21
+    ],
+    "first_negative_mate": [
+      29,
+      -29978,
+      -29978,
+      30
+    ],
+    "council_reasons": {
+      "shallow": 0,
+      "keep-primary": 0,
+      "common-search": 0,
+      "incomplete-roots": 0
+    }
+  }
+]

@@ -1,0 +1,5 @@
+dual-rapfi plies=1 primary_workers=2 proposer_workers=1 alpha_workers=1 arbiter_workers=4 proposal=6,7 legal=1 error=
+root-council plies=1 roots=2 complete=1 promoted=0 depth=15 floor=14 reason=keep-primary move=6,6 phase_ms=3121
+root-council-candidate plies=1 move=6,6 scored=1 eval=-340 depth=15 goal_risk=-1
+root-council-candidate plies=1 move=6,7 scored=1 eval=-340 depth=15 goal_risk=-1
+adaptive plies=1 initial=6,6 eval=-349 final=6,6 eval=-340 depth=15 scored=1 alternate=0 learned=0 deadline_fallback=0 error=

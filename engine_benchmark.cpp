@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "engine_strength.h"
+#include "engine_sangin.h"
 
 namespace {
 
@@ -41,6 +42,8 @@ Move choose(EngineVersion engine, int board[gomoku::kMaxBoard][gomoku::kMaxBoard
             const std::vector<Move>& history, int player, int level, int threads,
             const std::filesystem::path& runtime_root, std::string& error,
             EngineVersion opponent_engine) {
+    if (engine == EngineVersion::CurrentV3 && std::getenv("GOMOKU_BENCH_SANGIN"))
+        return gomoku::choose_sangin_move(board,kSize,history,player,threads,runtime_root,error).move;
     if (engine == EngineVersion::CurrentV3)
         return gomoku::choose_strong_move(
             board, kSize, history, player, level, threads, runtime_root, error,
@@ -51,10 +54,17 @@ Move choose(EngineVersion engine, int board[gomoku::kMaxBoard][gomoku::kMaxBoard
         request.moves = history;
         request.player = player;
         request.level = level;
-        request.turn_time_ms = 5000;
+        request.turn_time_ms = std::max(1,gomoku::strong_turn_budget_ms()-std::min(400,gomoku::strong_turn_budget_ms()/10));
+        request.threads = gomoku::strong_total_threads(threads,std::thread::hardware_concurrency());
+        request.deadline = std::chrono::steady_clock::now()+std::chrono::milliseconds(gomoku::strong_turn_budget_ms()-std::min(100,gomoku::strong_turn_budget_ms()/10));
         request.board_size = kSize;
         request.program = gomoku::external_runtime_path(runtime_root, engine);
         request.referee_accept_black_foul = true;
+        if(engine==EngineVersion::Rapfi2025) {
+            static gomoku::RetainedEngine referee;
+            auto answer=referee.think(request);
+            error=answer.error;return answer.move;
+        }
         Move move{-1, -1};
         for (int attempt = 0; attempt < 2; ++attempt) {
             move = gomoku::run_external_engine(request, error);
@@ -110,6 +120,10 @@ GameResult play_game(EngineVersion black, EngineVersion white, int opponent_leve
         total += elapsed;
         ++turns;
         maximum = std::max(maximum, elapsed);
+        if(elapsed>gomoku::strong_turn_budget_ms()) {
+            result.error=lumen?"candidate exceeded move deadline":"opponent exceeded move deadline";
+            result.termination="timeout";return result;
+        }
         if (!gomoku::is_legal_move(board, kSize, player, move)) {
             result.winner = 3 - player;
             if(gomoku::black_forbidden_reply(board,kSize,player,move)) {
@@ -141,16 +155,17 @@ void print_history(const std::vector<Move>& moves) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    if(std::getenv("GOMOKU_BENCH_SANGIN"))gomoku::prepare_sangin_gpu();
     auto parse_number = [](const char* text) {
         char* end = nullptr;
         const long value = std::strtol(text, &end, 10);
         return end != text && *end == '\0' && value >= 0 &&
                value <= std::numeric_limits<int>::max() ? static_cast<int>(value) : -1;
     };
-    if(argc>1&&(std::string(argv[1])=="--replay-tail"||std::string(argv[1])=="--teacher-alpha-tail")) {
+    if(argc>1&&(std::string(argv[1])=="--replay-tail"||std::string(argv[1])=="--teacher-alpha-tail"||std::string(argv[1])=="--probe-tail")) {
         const bool teacher=std::string(argv[1])=="--teacher-alpha-tail";
         if(argc<4||argc>6) {
-            std::fprintf(stderr,"usage: engine_benchmark --replay-tail|--teacher-alpha-tail STAR_LOG PREFIX_PLIES [THREADS=6] [RUNTIME_ROOT]\n");
+            std::fprintf(stderr,"usage: engine_benchmark --replay-tail|--teacher-alpha-tail|--probe-tail STAR_LOG PREFIX_PLIES [THREADS=6] [RUNTIME_ROOT]\n");
             return 2;
         }
         const int prefix=parse_number(argv[3]);
@@ -173,7 +188,7 @@ int main(int argc, char** argv) {
                 moves.push_back({r,c});
             }
         }
-        if(index<0||index>=18||(opponent_id!=4&&opponent_id!=5)||
+        if(index<0||index>=18||(opponent_id!=4&&opponent_id!=5&&opponent_id!=6)||
            static_cast<size_t>(prefix)>=moves.size())return 2;
         moves.resize(static_cast<size_t>(prefix));
 #ifdef GOMOKU_SOURCE_ROOT
@@ -184,6 +199,21 @@ int main(int argc, char** argv) {
         if(argc>5)runtime=std::filesystem::absolute(argv[5]);
         const auto opponent=static_cast<EngineVersion>(opponent_id);
         const int player=index%2+1;
+        if(std::string(argv[1])=="--probe-tail") {
+            int board[gomoku::kMaxBoard][gomoku::kMaxBoard]{};
+            for(size_t i=0;i<moves.size();++i) {
+                if(!gomoku::is_legal_move(board,kSize,static_cast<int>(i%2+1),moves[i]))return 2;
+                board[moves[i].r][moves[i].c]=static_cast<int>(i%2+1);
+            }
+            std::string error;gomoku::EnsembleStats report;
+            const int side=prefix%2+1;
+            const auto move=gomoku::choose_strong_move(board,kSize,moves,side,3,threads,runtime,error,nullptr,opponent,&report);
+            const bool legal=gomoku::is_legal_move(board,kSize,side,move);
+            std::printf("probe_case=%d prefix=%d player=%d move=%d,%d depth=%d elapsed_ms=%d source=%s legal=%d error=%s\n",
+                index,prefix,side,move.r,move.c,report.local_depth,report.total_ms,
+                gomoku::ensemble_source_name(report.source),legal,error.empty()?"none":error.c_str());
+            return legal&&report.total_ms<=gomoku::strong_turn_budget_ms()?0:1;
+        }
         const auto game=play_game(player==1?EngineVersion::CurrentV3:opponent,
             player==2?EngineVersion::CurrentV3:opponent,3,3,threads,moves,runtime,teacher);
         const bool complete=game.winner!=0||game.moves.size()==kSize*kSize;
@@ -204,7 +234,7 @@ int main(int argc, char** argv) {
         const int opponent_id = parse_number(argv[2]);
         const int index = parse_number(argv[3]);
         const int threads = argc > 4 ? parse_number(argv[4]) : 1;
-        if ((opponent_id != 4 && opponent_id != 5) || index < 0 || index >= 18 ||
+        if ((opponent_id != 4 && opponent_id != 5 && opponent_id != 6) || index < 0 || index >= 18 ||
             threads < 1 || threads > 32) return 2;
 #ifdef GOMOKU_SOURCE_ROOT
         std::filesystem::path runtime = std::filesystem::path(GOMOKU_SOURCE_ROOT) / "third_party/runtime";

@@ -1,0 +1,41 @@
+ply=2 player=2 engine=5 move=7,4 elapsed_ms=6534 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=18 ms=6348 move=5,4 error=
+ply=3 player=1 engine=2 move=5,4 elapsed_ms=6348 error=none
+ply=4 player=2 engine=5 move=6,5 elapsed_ms=6529 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=19 ms=6117 move=8,3 error=
+ply=5 player=1 engine=2 move=8,3 elapsed_ms=6117 error=none
+ply=6 player=2 engine=5 move=8,4 elapsed_ms=6538 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=18 ms=6116 move=9,4 error=
+ply=7 player=1 engine=2 move=9,4 elapsed_ms=6116 error=none
+ply=8 player=2 engine=5 move=10,5 elapsed_ms=6544 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=25 ms=6105 move=6,3 error=
+ply=9 player=1 engine=2 move=6,3 elapsed_ms=6105 error=none
+ply=10 player=2 engine=5 move=5,3 elapsed_ms=2246 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=5322 move=4,5 error=
+ply=11 player=1 engine=2 move=4,5 elapsed_ms=5322 error=none
+ply=12 player=2 engine=5 move=7,2 elapsed_ms=6529 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=4563 move=4,6 error=
+ply=13 player=1 engine=2 move=4,6 elapsed_ms=4563 error=none
+ply=14 player=2 engine=5 move=6,6 elapsed_ms=6559 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=2022 move=4,7 error=
+ply=15 player=1 engine=2 move=4,7 elapsed_ms=2022 error=none
+ply=16 player=2 engine=5 move=4,4 elapsed_ms=1438 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=474 move=5,8 error=
+ply=17 player=1 engine=2 move=5,8 elapsed_ms=474 error=none
+ply=18 player=2 engine=5 move=6,9 elapsed_ms=1217 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=611 move=5,7 error=
+ply=19 player=1 engine=2 move=5,7 elapsed_ms=611 error=none
+ply=20 player=2 engine=5 move=3,7 elapsed_ms=1137 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=383 move=6,8 error=
+ply=21 player=1 engine=2 move=6,8 elapsed_ms=383 error=none
+ply=22 player=2 engine=5 move=3,5 elapsed_ms=1148 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=12 move=4,8 error=
+ply=23 player=1 engine=2 move=4,8 elapsed_ms=12 error=none
+ply=24 player=2 engine=5 move=4,9 elapsed_ms=1206 error=none
+sangin source=expert-delegated workers=4 experts=1/1 depth=26 ms=8 move=3,8 error=
+ply=25 player=1 engine=2 move=3,8 elapsed_ms=8 error=none
+ply=26 player=2 engine=5 move=2,8 elapsed_ms=1202 error=none
+sangin source=local-tactics workers=4 experts=0/0 depth=0 ms=0 move=7,8 error=
+ply=27 player=1 engine=2 move=7,8 elapsed_ms=0 error=none
+star_case=6 opponent=5 start=7,3 lumen=black winner=1 plies=27 lumen_avg_ms=2929 lumen_max_ms=6348 opponent_avg_ms=3755 opponent_max_ms=6559 termination=normal status=PASS error=none
+moves=7,3 7,4 5,4 6,5 8,3 8,4 9,4 10,5 6,3 5,3 4,5 7,2 4,6 6,6 4,7 4,4 5,8 6,9 5,7 3,7 6,8 3,5 4,8 4,9 3,8 2,8 7,8

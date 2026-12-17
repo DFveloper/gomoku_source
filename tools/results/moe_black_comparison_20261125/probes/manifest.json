@@ -1,0 +1,110 @@
+[
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 0,
+    "prefix": 40,
+    "profile": "original",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case00_prefix40_original.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 0,
+    "prefix": 40,
+    "profile": "development",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case00_prefix40_development.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 0,
+    "prefix": 48,
+    "profile": "original",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case00_prefix48_original.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 0,
+    "prefix": 48,
+    "profile": "development",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case00_prefix48_development.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 4,
+    "prefix": 70,
+    "profile": "original",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case04_prefix70_original.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 4,
+    "prefix": 70,
+    "profile": "development",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case04_prefix70_development.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 4,
+    "prefix": 78,
+    "profile": "original",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case04_prefix78_original.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_rapfi_dev_black_4t_7s_20261125",
+    "case": 4,
+    "prefix": 78,
+    "profile": "development",
+    "exit_code": 0,
+    "log": "moe_rapfi_dev_black_4t_7s_20261125_case04_prefix78_development.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_black_4t_7s_20261125",
+    "case": 16,
+    "prefix": 62,
+    "profile": "original",
+    "exit_code": 0,
+    "log": "moe_black_4t_7s_20261125_case16_prefix62_original.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_black_4t_7s_20261125",
+    "case": 16,
+    "prefix": 62,
+    "profile": "development",
+    "exit_code": 0,
+    "log": "moe_black_4t_7s_20261125_case16_prefix62_development.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_black_4t_7s_20261125",
+    "case": 16,
+    "prefix": 70,
+    "profile": "original",
+    "exit_code": 0,
+    "log": "moe_black_4t_7s_20261125_case16_prefix70_original.log",
+    "diagnostic_only": true
+  },
+  {
+    "source_game": "moe_black_4t_7s_20261125",
+    "case": 16,
+    "prefix": 70,
+    "profile": "development",
+    "exit_code": 0,
+    "log": "moe_black_4t_7s_20261125_case16_prefix70_development.log",
+    "diagnostic_only": true
+  }
+]

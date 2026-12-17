@@ -1,0 +1,15 @@
+{
+  "elapsed_ms": 5768,
+  "reply": {
+    "aiMove": [
+      6,
+      6
+    ],
+    "winner": 0,
+    "gameOver": false,
+    "winLine": null,
+    "reviews": []
+  },
+  "candidate_page_label": true,
+  "pass": true
+}

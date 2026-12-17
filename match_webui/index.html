@@ -53,6 +53,31 @@
     </aside>
   </main>
   <div id="toast" class="toast" hidden></div>
+  <template id="historyTemplate">
+    <aside class="archive" lang="ko">
+      <div class="archive-heading"><h2>이전 대국 <small id="archiveTotal"></small></h2>
+        <button id="reloadGames" aria-label="기보 목록 새로고침">↻</button></div>
+      <button id="backLive">● 실시간 관전</button>
+      <div class="order">
+        <select id="sortField" aria-label="정렬 기준"><option value="time">시간순</option><option value="rating">평가순</option></select>
+        <select id="sortOrder" aria-label="정렬 방향"><option value="-1">↓ 내림차순</option><option value="1">↑ 오름차순</option></select>
+      </div>
+      <p class="criteria">백 기준 평가 · 백승 &gt; 무승부 &gt; 흑승<br>흑승일 때는 오래 버틴 판이 높은 평가를 받아요.</p>
+      <div class="gameRow columnNames"><span>대국</span><span>종료 시각 (KST)</span><span>결과</span><span>수</span></div>
+      <div id="gameList">기보를 불러오는 중…</div>
+      <nav class="pages" aria-label="대국 목록 페이지">
+        <button id="prevPage">이전</button>
+        <span><input id="pageIndex" aria-label="페이지 번호" type="number" min="1" value="1"> / <span id="pageCount">1</span></span>
+        <button id="nextPage">다음</button>
+      </nav>
+    </aside>
+    <div id="playback" hidden lang="ko">
+      <input id="seek" type="range" min="0" aria-label="복기 수순">
+      <div><button id="firstPly">처음</button><button id="prevPly">‹ 이전 수</button>
+      <output id="plyCount"></output><button id="nextPly">다음 수 ›</button><button id="lastPly">끝</button></div>
+    </div>
+  </template>
+  <script src="trace.js" defer></script>
   <script src="__GOMOKU_SCRIPT__" defer></script>
 </body>
 </html>

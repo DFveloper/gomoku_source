@@ -1,0 +1,39 @@
+{
+  "server_build_jobs": 18,
+  "server_turn_ms": 7000,
+  "target_default_turn_ms": 10000,
+  "candidate_color": "black",
+  "expected_games_per_profile": 27,
+  "profiles": [
+    "moe_black_4t_7s_20261125",
+    "moe_rapfi_dev_black_4t_7s_20261125"
+  ],
+  "windows_m3_tested": false,
+  "source_hashes": {
+    "scripts/validate_star_points.py": "e2f828be23a9fb228c9f84bedac90adc2cf95676804783e5d1fc518258bd4dd5",
+    "scripts/report_star_points.py": "75a59b6f172eb536227031c03574b5bba3bef89ae1b7b8439ebf2ef9ed332b19",
+    "scripts/test_validate_star_points.py": "65d0e6df9270fe6bc61eb12c8236a4d625c7457cac0990d206a793b01421d81e"
+  },
+  "diagnostic_probe_count": 12,
+  "diagnostic_all_legal_and_within_clock": true,
+  "final_profiles": [
+    {
+      "profile": "moe_black_4t_7s_20261125",
+      "frozen_input_files_verified": 23,
+      "unchanged": true,
+      "wins": 22,
+      "draws": 4,
+      "losses": 1
+    },
+    {
+      "profile": "moe_rapfi_dev_black_4t_7s_20261125",
+      "frozen_input_files_verified": 30,
+      "unchanged": true,
+      "wins": 23,
+      "draws": 0,
+      "losses": 4
+    }
+  ],
+  "all_54_games_complete": true,
+  "default_engine_changed": false
+}

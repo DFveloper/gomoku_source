@@ -1,0 +1,21 @@
+diff --git a/cpp/command/gomprotocol.cpp b/cpp/command/gomprotocol.cpp
+index deaa8e3..6d4f66b 100644
+--- a/cpp/command/gomprotocol.cpp
++++ b/cpp/command/gomprotocol.cpp
+@@ -797,7 +797,15 @@ struct GomEngine {
+     lastSearchFactor = searchFactor;
+ 
+     Loc moveLoc;
+-    bot->setAvoidMoveUntilByLoc(args.avoidMoveUntilByLocBlack,args.avoidMoveUntilByLocWhite);
++    // Sangin no-pass adapter: ordinary Renju requires an intersection move.
++    // Exclude pass for both players throughout the search, not only on output.
++    auto noPassBlack = args.avoidMoveUntilByLocBlack;
++    auto noPassWhite = args.avoidMoveUntilByLocWhite;
++    noPassBlack.resize(Board::MAX_ARR_SIZE, 0);
++    noPassWhite.resize(Board::MAX_ARR_SIZE, 0);
++    noPassBlack[Board::PASS_LOC] = 1000000;
++    noPassWhite[Board::PASS_LOC] = 1000000;
++    bot->setAvoidMoveUntilByLoc(noPassBlack,noPassWhite);
+     if(args.analyzing) {
+       std::function<void(const Search* search)> callback = getAnalyzeCallback(pla,args);
+       moveLoc = bot->genMoveSynchronousAnalyze(pla, tc, searchFactor, args.secondsPerReport, args.secondsPerReport, callback);

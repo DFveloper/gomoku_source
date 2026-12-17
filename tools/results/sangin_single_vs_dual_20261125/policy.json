@@ -1,0 +1,20 @@
+{
+  "baseline": "sangin_score_single_black_4t_7s_20261125",
+  "candidate": "sangin_score_dual_black_4t_7s_20261125",
+  "required_games_per_profile": 27,
+  "candidate_color": "black",
+  "opponents": [
+    "rapfi",
+    "alpha",
+    "niren"
+  ],
+  "threads": 4,
+  "server_turn_ms": 7000,
+  "target_turn_ms": 10000,
+  "win_points": 1,
+  "draw_points": 0.5,
+  "loss_points": 0,
+  "promotion_requires": "complete valid matched trials and candidate total points strictly greater than baseline",
+  "prior_unbeaten_requirement_replaced": true,
+  "target_device_tested": false
+}

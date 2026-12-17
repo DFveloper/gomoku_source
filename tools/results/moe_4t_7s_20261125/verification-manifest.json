@@ -1,0 +1,24 @@
+{
+  "platform": "Linux",
+  "build_parallelism": 18,
+  "build_type": "Release",
+  "ctest_passed": 15,
+  "ctest_failed": 0,
+  "windows_build_verified": false,
+  "undefeated": false,
+  "note": "Final software checks are separate from the earlier frozen game binaries. No fixed-version strength rating is inferred from test success.",
+  "sha256": {
+    "engine_strength.h": "95fbd35d9151bf6463b78714046f01cd60931fe819d2373c94331c32b7cc1917",
+    "engine_adaptive.h": "88082199786f43738917342660d4fa6b46e25be49089b4d5b248aaab6d594855",
+    "engine_session.h": "85ef72a6358cf9e9e422ea064dfd45a6c79a1799b022cfb68ba0ee210f0dbdae",
+    "engine_adapter.h": "495c6bb2047c936de3d6f8c7ac2ce65f07728499a5ba7fc0f589750e5995c8ea",
+    "engine_ensemble.h": "c7e850462a5b21924520eb894ba30990900b1552c0bce3c80272680e39f60303",
+    "engine_benchmark.cpp": "d6e7b742f059a71023e650585b833d305763767314fcec85be23e6b70a0f54a1",
+    "Gomoku_Engine_Match_GUI.cpp": "899b0b68bf52cf01f6c478aefc8ef07df4b37a1efd5bd203dc872809e63068ce",
+    "scripts/validate_star_points.py": "ba06447c22c5e1eb3f0c6160a08b8f15d20abbb415ca50e1ef81efca6a46417a",
+    "scripts/report_star_points.py": "d6097e02edb4b4c422fa7cd567750cde33ad7d2519917ffa9aa0260b7e58df29",
+    "tools/session_invariants.cpp": "13c150cc03e2cb4dbc00706c6756070a6d15ba44dabc55e6fc1220d8f6c19ebe",
+    "tools/strength_check.cpp": "0448ca663f53a5e53b8b3b25d96d7c02f95fa00706920043d25e58a650705bbf",
+    "build/linux-4t/engine_benchmark": "adda21162a7db98dade1de0ede97be100d67aed8a271a3c1c2d31215bc6a787c"
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Sangin and Model Match shared inference server
+
+[Service]
+WorkingDirectory=/mnt/openwebui/gomoku
+ExecStart=/mnt/openwebui/gomoku/build/shared/gomoku_shared_webui 18899 18900 https://aeonthic.com
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

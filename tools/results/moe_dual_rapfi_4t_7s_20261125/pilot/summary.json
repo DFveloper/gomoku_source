@@ -1,0 +1,22 @@
+[
+  {
+    "opponent": "alpha",
+    "case": 12,
+    "exit_code": 0
+  },
+  {
+    "opponent": "rapfi",
+    "case": 0,
+    "exit_code": 1
+  },
+  {
+    "opponent": "rapfi",
+    "case": 16,
+    "exit_code": 1
+  },
+  {
+    "opponent": "rapfi",
+    "case": 4,
+    "exit_code": -15
+  }
+]

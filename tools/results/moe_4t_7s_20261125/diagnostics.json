@@ -1,0 +1,111 @@
+{
+  "acceptance_complete": false,
+  "undefeated": false,
+  "note": "Separate routing profiles, one center/White game per profile. No cross-profile aggregate rating.",
+  "games": [
+    {
+      "log": "rapfi-normal.log",
+      "opponent": 4,
+      "case": 9,
+      "candidate": "white",
+      "winner": 1,
+      "plies": 37,
+      "candidate_max_ms": 6349,
+      "opponent_max_ms": 6399,
+      "status": "FAIL",
+      "error": "none",
+      "sha256": "757f855933489c96e8e60eefac5b2cc7b70ad7176c0949b9c1adc4b776a75f36",
+      "first_negative_mate_report": {
+        "board_plies": 13,
+        "score": -29972,
+        "depth": 23
+      }
+    },
+    {
+      "log": "rapfi-nonloss.log",
+      "opponent": 4,
+      "case": 9,
+      "candidate": "white",
+      "winner": 1,
+      "plies": 47,
+      "candidate_max_ms": 6703,
+      "opponent_max_ms": 6376,
+      "status": "FAIL",
+      "error": "none",
+      "sha256": "5f3fd6e94655618a6e554ffb2fc20f421af9127fc96378d21c0ce2b0b84bc62a",
+      "first_negative_mate_report": {
+        "board_plies": 7,
+        "score": -29938,
+        "depth": 19
+      }
+    },
+    {
+      "log": "alpha-nonloss.log",
+      "opponent": 5,
+      "case": 9,
+      "candidate": "white",
+      "winner": 1,
+      "plies": 77,
+      "candidate_max_ms": 6692,
+      "opponent_max_ms": 6570,
+      "status": "FAIL",
+      "error": "none",
+      "sha256": "9bb81ecbecae9c23b13916315fc38435cd30f1546a014368cc40c84374374aff",
+      "first_negative_mate_report": {
+        "board_plies": 45,
+        "score": -29952,
+        "depth": 14
+      }
+    },
+    {
+      "log": "niren-normal.log",
+      "opponent": 6,
+      "case": 9,
+      "candidate": "white",
+      "winner": 2,
+      "plies": 72,
+      "candidate_max_ms": 6355,
+      "opponent_max_ms": 6522,
+      "status": "PASS",
+      "error": "none",
+      "sha256": "22342e43e4969db6489d1d515a11d6035099f8ad9a399b3a1044a6a12902846e",
+      "first_negative_mate_report": null
+    },
+    {
+      "log": "alternatives/mcts.log",
+      "opponent": 4,
+      "case": 9,
+      "candidate": "white",
+      "winner": 1,
+      "plies": 35,
+      "candidate_max_ms": 6141,
+      "opponent_max_ms": 6414,
+      "status": "FAIL",
+      "error": "none",
+      "sha256": "d6456b3cd7dcf22612032270d198ae99d2324e08dfe91a4fe90981a3ba453f1a",
+      "first_negative_mate_report": {
+        "board_plies": 9,
+        "score": -29972,
+        "depth": 45
+      }
+    },
+    {
+      "log": "alternatives/book.log",
+      "opponent": 4,
+      "case": 9,
+      "candidate": "white",
+      "winner": 1,
+      "plies": 53,
+      "candidate_max_ms": 6356,
+      "opponent_max_ms": 6378,
+      "status": "FAIL",
+      "error": "none",
+      "sha256": "20e57eaa8603ae6138cb3d2886f56066df57d65cc29f0efc8c57970b746470e1",
+      "first_negative_mate_report": {
+        "board_plies": 25,
+        "score": -29970,
+        "depth": 24
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "profile": "moe_black_4t_7s_20261125",
+    "complete": true,
+    "games": 27,
+    "all_games_on_time": true,
+    "candidate_max_ms": 6725,
+    "opponent_max_ms": 6598
+  },
+  {
+    "profile": "moe_rapfi_dev_black_4t_7s_20261125",
+    "complete": true,
+    "games": 27,
+    "all_games_on_time": true,
+    "candidate_max_ms": 6702,
+    "opponent_max_ms": 6563
+  }
+]
